@@ -103,7 +103,7 @@ button *{pointer-events:none}
 .act .rub i{width:.8em;height:.8em;border-radius:4px}
 .act .txt{display:flex;flex-direction:column;gap:clamp(6px,1.4vh,12px)}
 .act h3{font-size:clamp(21px,4.2vh,34px);margin:0;line-height:1.08}
-.act .bas{margin-top:0}
+.act .bas{margin-top:0;justify-content:center;gap:10px} /* au milieu : loin des coins qui font tourner la page */
 .act .sch.grand{flex:1 1 auto;min-height:0;width:100%;object-fit:contain;background:#fff;border-radius:8px;border:2px solid #e6d3bd}
 .astuce{background:#fff0b8;border-radius:12px;padding:10px 14px;margin:0;font-size:clamp(14px,2.3vh,17px)}
 .desc{margin:0;font-size:clamp(16px,2.8vh,21px);line-height:1.35}
@@ -290,7 +290,7 @@ function construire(){
   thc="Défi du jour";ancres["Défi du jour"]=ajoute(pageDefi());
   // Chapitres : les vidéos du thème, puis ses fiches pas à pas
   const sel=V.filter(v=>!ecartesAuDepart.has(v.id));
-  for(const ch of CHAPITRES){const l=sel.filter(v=>v.th===ch).sort((a,b)=>a.m-b.m),lf=F.filter(f=>f.th===ch);if(!l.length&&!lf.length)continue;
+  for(const ch of CHAPITRES){const l=sel.filter(v=>v.th===ch).sort((a,b)=>a.m-b.m),lf=F.filter(f=>f.th===ch&&!ecartesAuDepart.has(f.id));if(!l.length&&!lf.length)continue;
     thc=ch;if(P.length%2===1)ajoute({cls:"blanc",html:""}); // un chapitre commence toujours sur une page de droite
     const n=l.length+lf.length;
     ancres[ch]=ajoute({cls:"chap",fond:TH[ch][0],html:`${ICO(ch)}<h2>${esc(ch)}</h2><p>${n} activité${n>1?"s":""}</p>`});
@@ -298,9 +298,10 @@ function construire(){
     lf.forEach(f=>pagesFiche(f,ch).forEach(ajoute))}
   // Mes préférées
   thc="Mes préférées";if(P.length%2===1)ajoute({cls:"blanc",html:""});
-  const pref=V.filter(v=>aimes.includes(v.id));
-  ancres["Mes préférées"]=ajoute({cls:"chap",fond:"#ffd6e5",html:`<svg viewBox="0 0 64 64"><path d="M32 54S8 40 8 24a12 12 0 0 1 24-4 12 12 0 0 1 24 4c0 16-24 30-24 30z" fill="#d92d2d"/></svg><h2>Mes préférées</h2><p>${pref.length?pref.length+" page"+(pref.length>1?"s":""):"Touche ♡ J'aime sur une page pour la retrouver ici"}</p>`});
+  const pref=V.filter(v=>aimes.includes(v.id)),prefF=F.filter(f=>aimes.includes(f.id)),nPref=pref.length+prefF.length;
+  ancres["Mes préférées"]=ajoute({cls:"chap",fond:"#ffd6e5",html:`<svg viewBox="0 0 64 64"><path d="M32 54S8 40 8 24a12 12 0 0 1 24-4 12 12 0 0 1 24 4c0 16-24 30-24 30z" fill="#d92d2d"/></svg><h2>Mes préférées</h2><p>${nPref?nPref+" page"+(nPref>1?"s":""):"Touche ♡ J'aime sur une page pour la retrouver ici"}</p>`});
   pref.forEach(v=>ajoute({...pageActivite(v,"Mes préférées"),th:"Mes préférées",cle:"p:"+v.id}));
+  prefF.forEach(f=>ajoute({...pagesFiche(f,"Mes préférées")[0],th:"Mes préférées",cle:"p:"+f.id}));
   // Carnet de créations (6 créations par page)
   thc="Mon carnet";if(P.length%2===1)ajoute({cls:"blanc",html:""});
   const crea=faits.slice().sort((a,b)=>((carnet[b]||{}).d||0)-((carnet[a]||{}).d||0));
@@ -313,12 +314,13 @@ function construire(){
   const lignes=Object.entries(ancres).map(([nom,i])=>`<li><button data-aller="${i}"><i style="background:${(TH[nom]||[{"Défi du jour":"#d92d2d","Fiches":"#fde2e2","Mes préférées":"#ffd6e5","Mon carnet":"#fff0b8"}[nom]])[0]}"></i>${esc(nom)}<em>${i+1}</em></button></li>`).join("");
   P[iSom].html=`<h2>Sommaire</h2><ul>${lignes}</ul>`;
   return {P,ancres}}
-function pagesFiche(f,ch){const ok=faits.includes(f.id),fin=sch(f.t,f.s.length-1);
-  const P=[{cle:f.id,cls:"fiche act",html:`<div class="rub"><i style="background:${(TH[f.th]||TH.Nouveautés)[0]}"></i>${esc(ch)} · fiche pas à pas</div>
+function pagesFiche(f,ch){const ok=faits.includes(f.id),fin=sch(f.t,f.s.length-1),aime=aimes.includes(f.id),non=ecartes.includes(f.id);
+  const P=[{cle:f.id,cls:"fiche act"+(non?" nonmerci":""),html:`<div class="rub"><i style="background:${(TH[f.th]||TH.Nouveautés)[0]}"></i>${esc(ch)} · fiche pas à pas</div>
     ${ok?'<div class="tampon ok">Fait !</div>':""}${fin?fin.replace('class="sch"','class="sch grand"'):""}
     <div class="txt"><h3>${esc(f.t)}</h3><div class="puces"><span>⏱ ${f.m} min</span><span>${f.s.length} étapes</span><span>sans vidéo</span></div>
     ${f.mat?`<p class="mat"><b>Il te faut :</b> ${esc(f.mat)}</p>`:""}${f.tip?`<p class="astuce">💡 ${esc(f.tip)}</p>`:""}</div>
-    <div class="bas"><button class="b${ok?" fait":""}" data-fini="${esc(f.id)}">${ok?"✓ Fait !":"J'ai fini !"}</button></div>`}];
+    <div class="bas"><button class="b${aime?" on":""}" data-aime="${esc(f.id)}">${aime?"♥ J'aime":"♡ J'aime"}</button><button class="b${ok?" fait":""}" data-fini="${esc(f.id)}">${ok?"✓ Fait !":"J'ai fini !"}</button><button class="b" data-non="${esc(f.id)}" aria-label="Je n'aime pas">👎</button></div>
+    ${non?`<div class="adieu">Tu n'aimes pas cette fiche : elle partira la prochaine fois que tu ouvriras le livre.<br><button class="b" data-remet="${esc(f.id)}" style="margin-top:8px">Garder la fiche</button></div>`:""}`}];
   for(let i=0;i<f.s.length;i+=2)P.push({cls:"fiche",html:`<div class="rub">${esc(f.t)}</div>`+[i,i+1].filter(k=>k<f.s.length).map(k=>`<div class="etape">${sch(f.t,k)}<p><span class="n">${k+1}</span>${esc(f.s[k])}</p></div>`).join("")});
   return P}
 function pageDefi(){if(!D.length)return{cls:"defi",html:`<p class="vide">Pas de défi aujourd'hui.</p>`};
@@ -366,8 +368,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||
   else if(d.aime){const id=d.aime;aimes=aimes.includes(id)?aimes.filter(x=>x!==id):[...aimes,id];ecrire("livre-aimes",aimes);
     // Le chapitre « Mes préférées » est à la fin : on refait le livre en restant sur la même page
     ouvrir(livre.getCurrentPageIndex())}
-  else if(d.non){ecartes=[...new Set([...ecartes,d.non])];aimes=aimes.filter(x=>x!==d.non);ecrire("livre-ecartes",ecartes);ecrire("livre-aimes",aimes);const v=V.find(x=>x.id===d.non);if(v)redessiner(v)}
-  else if(d.remet){ecartes=ecartes.filter(x=>x!==d.remet);ecrire("livre-ecartes",ecartes);const v=V.find(x=>x.id===d.remet);if(v)redessiner(v)}
+  else if(d.non){ecartes=[...new Set([...ecartes,d.non])];aimes=aimes.filter(x=>x!==d.non);ecrire("livre-ecartes",ecartes);ecrire("livre-aimes",aimes);const v=V.find(x=>x.id===d.non);if(v)redessiner(v);else ouvrir(livre.getCurrentPageIndex())}
+  else if(d.remet){ecartes=ecartes.filter(x=>x!==d.remet);ecrire("livre-ecartes",ecartes);const v=V.find(x=>x.id===d.remet);if(v)redessiner(v);else ouvrir(livre.getCurrentPageIndex())}
   else if(d.fini){terminer(d.fini)}
   else if(d.autredefi){const a=new Date(),j=Math.floor(new Date(a.getFullYear(),a.getMonth(),a.getDate())/864e5);ecrire("livre-defi",{j,n:1});ouvrir(livre.getCurrentPageIndex())}
   else if(d.photo){prendrePhoto(d.photo)}});
