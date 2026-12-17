@@ -289,8 +289,6 @@ function construire(){
   <div class="geo">${MOSAIQUE}</div>`});
   // Sommaire (rempli plus bas, une fois les numéros de pages connus)
   const iSom=ajoute({cls:"som",html:""});
-  // Défi du jour
-  thc="Défi du jour";ancres["Défi du jour"]=ajoute(pageDefi());
   // Chapitres : les vidéos du thème, puis ses fiches pas à pas
   const sel=V.filter(v=>!ecartesAuDepart.has(v.id));
   for(const ch of CHAPITRES){const l=sel.filter(v=>v.th===ch).sort((a,b)=>a.m-b.m),lf=F.filter(f=>f.th===ch&&!ecartesAuDepart.has(f.id));if(!l.length&&!lf.length)continue;
@@ -310,6 +308,9 @@ function construire(){
   const crea=faits.slice().sort((a,b)=>((carnet[b]||{}).d||0)-((carnet[a]||{}).d||0));
   ancres["Mon carnet"]=ajoute({cls:"chap",fond:"#fff0b8",html:`<svg viewBox="0 0 64 64" fill="none" stroke="#3b2414" stroke-width="3.5" stroke-linejoin="round"><path d="M10 20h12l4-6h12l4 6h12v30H10z"/><circle cx="32" cy="34" r="9"/></svg><h2>Mon carnet de créations</h2><p>${crea.length?crea.length+" création"+(crea.length>1?"s":""):"Tes créations terminées s'afficheront ici"}</p>`});
   for(let i=0;i<crea.length;i+=6)ajoute({cls:"carnet",html:`<div class="rub">Mon carnet de créations</div><div class="mosa">${crea.slice(i,i+6).map(id=>`<div data-crea="${esc(id)}"><button class="ph" data-photo="${esc(id)}" aria-label="Ajouter une photo">📷</button><h4>${esc(titreDe(id))}</h4></div>`).join("")}</div>`});
+  // Défi du jour : la dernière page du livre (sur une page de droite, comme un chapitre)
+  thc="Défi du jour";if(P.length%2===1)ajoute({cls:"blanc",html:""});
+  ancres["Défi du jour"]=ajoute(pageDefi());
   // Fin (la 4e de couverture doit tomber seule, à gauche)
   if(P.length%2===0)ajoute({cls:"blanc",html:""});
   ajoute({cls:"dos",dur:true,html:""});
