@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>L'atelier de Gaby</title>
+<meta name="claude:search" content="Une petite application de bricolage pour enfant : on choisit le temps dont on dispose ou un thème (origami, cartes, boîtes, carnets, carton), et elle propose trois idées de tutoriels vidéo DIY, sans défilement infini. Elle propose aussi des fiches pas à pas sans vidéo et un défi créatif du jour. Le style évoque un établi en carton kraft avec du ruban adhésif décoratif. On peut marquer un projet comme terminé et voir ses créations.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#d92d2d">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: joyeux, simple, fait pour une fille de 11 ans, jamais bébé.
+   IDEA: un établi en carton kraft où les idées sont des fiches scotchées.
+   PICTURE: la question du moment en grand + des fiches-projets avec un pictogramme découpé.
+   COLOUR/TYPE: kraft dominant, encre brun foncé, accent rose framboise, support turquoise. Fredoka + Nunito.
+   LAYOUT: une colonne calme, max 760px, gros boutons tactiles. */
+:root{color-scheme:light dark;--bg:light-dark(#d9b48a,#2a2019);--card:light-dark(#fffaf2,#3a2d23);--ink:light-dark(#3b2414,#f6e8d8);--soft:light-dark(#7a5638,#c9a98a);--acc:#d92d2d;--sup:light-dark(#11877f,#3cc2b7);--tape:light-dark(#f7c948cc,#d9a92dcc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) radial-gradient(light-dark(#00000010,#ffffff08) 1px,transparent 1.5px) 0 0/14px 14px;color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,40px) max(4vw,16px) 48px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+.top h1{font-size:clamp(30px,6vw,44px)}
+.top h1 span{color:var(--acc)}
+.badge{background:var(--card);border-radius:999px;padding:8px 14px;font-weight:800;font-size:15px;white-space:nowrap;box-shadow:0 2px 0 light-dark(#a9825a,#14100c);border:0;min-height:44px}
+</style>
+<header class="top">
+  <h1>L'atelier <span>de Gaby</span></h1>
+  <button class="badge" id="mesCrea" aria-label="Voir mes créations">✂ <span id="nbCrea">0</span> créations</button>
+</header>
+
+<style>
+.sheet{position:relative;background:var(--card);border-radius:6px;padding:28px clamp(18px,4vw,32px) 26px;box-shadow:0 3px 0 light-dark(#a9825a,#14100c),0 14px 30px #0000001f;margin-bottom:22px}
+.sheet::before{content:"";position:absolute;top:-12px;left:50%;width:110px;height:26px;background:var(--tape);transform:translateX(-50%) rotate(-3deg)}
+.q{font-size:clamp(24px,5vw,32px);margin-bottom:6px}
+.hint{color:var(--soft);margin:0 0 18px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{min-height:48px;padding:8px 18px;border-radius:14px;border:2px solid light-dark(#e6d3bd,#5a4636);background:transparent;font-weight:800;font-size:17px;transition:transform .15s}
+.chip:hover{transform:translateY(-2px)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip.t[aria-pressed=true]{background:var(--sup);border-color:var(--sup)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:96px;padding:12px 8px;border:3px solid transparent;border-radius:16px;font-weight:800;font-size:15px;color:#3b2414;transition:transform .15s}
+.tile svg{width:38px;height:38px}
+.tile:hover{transform:translateY(-2px)}
+.tile[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 3px var(--card) inset}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:24px}
+.big{min-height:64px;border:0;border-radius:16px;font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:17px;padding:8px 12px}
+.big.sur{background:var(--acc);color:#fff}
+.big.pref{background:light-dark(#fde2e2,#4a2224);color:var(--ink)}
+.or{text-align:center;font-family:Fredoka,Nunito,sans-serif;font-weight:600;color:var(--soft);margin:22px 0 14px}
+.go{display:block;width:100%;margin-top:22px;min-height:56px;border:0;border-radius:16px;background:var(--ink);color:var(--card);font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:21px}
+.go:disabled{opacity:.35;cursor:default}
+</style>
+<style>
+.nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:26px;background:light-dark(#c9a074,#1f1712);padding:6px;border-radius:18px}
+.nav button{min-height:48px;border:0;border-radius:13px;background:transparent;font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:18px}
+.nav button[aria-selected=true]{background:var(--card);box-shadow:0 2px 0 light-dark(#a9825a,#14100c)}
+</style>
+<nav class="nav" role="tablist">
+  <button role="tab" aria-selected="true" data-vue="videos">Vidéos</button>
+  <button role="tab" aria-selected="false" data-vue="fiches">Fiches</button>
+  <button role="tab" aria-selected="false" data-vue="defi">Défi</button>
+</nav>
+<div class="vue" id="v-videos">
+<section class="sheet" id="choix">
+  <div class="duo"><button class="big sur" id="surprise">✨ Surprends-moi !</button><button class="big pref" id="prefs">♥ Mes préférées <span id="nbPref"></span></button></div>
+  <h2 class="q">Combien de temps as-tu devant toi ?</h2>
+  <p class="hint">Choisis un temps, un thème, ou les deux.</p>
+  <div class="chips" id="temps"></div>
+  <p class="or">— et tu as envie de… —</p>
+  <div class="tiles" id="themes"></div>
+  <button class="go" id="go" disabled>Propose-moi des idées !</button>
+</section>
+
+<style>
+#idees{scroll-margin-top:16px}
+.ideas{display:grid;gap:18px}
+.idea{display:grid;gap:12px;background:var(--card);border-radius:6px;padding:12px 12px 16px;box-shadow:0 3px 0 light-dark(#a9825a,#14100c);animation:pop .35s ease both}
+.idea:nth-child(2){animation-delay:.08s}.idea:nth-child(3){animation-delay:.16s}
+@keyframes pop{from{opacity:0;transform:translateY(10px) rotate(-1deg)}}
+.pic{position:relative;aspect-ratio:16/9;border-radius:4px;overflow:hidden;display:grid;place-items:center;border:0;padding:0;width:100%}
+.pic svg{width:56px;height:56px}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic .play{position:absolute;width:58px;height:58px;border-radius:50%;background:#d92d2de6;display:grid;place-items:center;color:#fff;font-size:24px;box-shadow:0 4px 14px #0005}
+.idea>div:last-child{padding:0 6px}
+.idea h3{font-size:22px;margin-bottom:6px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:15px;font-weight:800;color:var(--soft);margin-bottom:6px}
+.mat{font-size:15px;margin:0 0 12px}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:12px;font-weight:800;font-size:16px;text-decoration:none;border:2px solid var(--ink);background:transparent}
+.btn.main{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.ico{min-width:44px;justify-content:center;padding:8px 10px;font-size:20px}
+.btn.ico.on{color:var(--acc);border-color:var(--acc)}
+.gone{background:var(--card);border-radius:6px;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.btn.done{border-color:var(--sup);background:var(--sup);color:#fff}
+.more{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;font-weight:600}
+.empty{background:var(--card);border-radius:6px;padding:22px;text-align:center}
+
+</style>
+<section id="idees" hidden>
+  <div class="ideas" id="liste"></div>
+  <div class="more"><span id="reste"></span><button class="btn" id="autres">Autres idées</button></div>
+</section>
+</div>
+
+<style>
+.flist{display:grid;gap:14px}
+.fc{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;text-align:left;width:100%;background:var(--card);border:0;border-radius:6px;padding:14px;box-shadow:0 3px 0 light-dark(#a9825a,#14100c)}
+.fc .pic{width:64px;height:64px;aspect-ratio:auto;border-radius:12px}.fc .pic svg{width:40px;height:40px}
+.fc h3{font-size:20px;margin-bottom:4px}
+.step{font-size:clamp(20px,5vw,24px);line-height:1.4;min-height:7.5em;margin:6px 0 18px}
+.num{font-family:Fredoka,Nunito,sans-serif;font-weight:700;font-size:56px;color:var(--acc);line-height:1}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.dots i{width:12px;height:12px;border-radius:50%;background:light-dark(#e6d3bd,#5a4636)}
+.dots i.on{background:var(--acc)}
+.nav2{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.schema{display:block;width:100%;max-width:420px;aspect-ratio:24/17;margin:4px auto 10px;background:#fffaf2;border-radius:10px;border:2px solid light-dark(#e6d3bd,#5a4636)}
+.astuce{background:light-dark(#fff0b8,#4a3d1a);border-radius:10px;padding:10px 14px;font-size:15px;margin-bottom:16px}
+</style>
+<div class="vue" id="v-fiches" hidden>
+  <section id="fListe">
+    <h2 class="q" style="margin-bottom:6px">Fiches pas à pas</h2>
+    <p class="hint">Sans vidéo : tu avances étape par étape, à ton rythme.</p>
+    <div class="flist" id="flist"></div>
+  </section>
+  <section class="sheet" id="fiche" hidden></section>
+</div>
+
+<style>
+.defi{font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:clamp(26px,6vw,36px);line-height:1.15;margin:10px 0 18px;text-wrap:balance}
+.dmeta{color:var(--soft);font-weight:800;font-size:15px}
+</style>
+<div class="vue" id="v-defi" hidden>
+  <section class="sheet">
+    <p class="dmeta" id="dDate"></p>
+    <p class="defi" id="dTexte"></p>
+    <p class="hint" id="dAide"></p>
+    <div class="acts"><button class="btn main" id="dFait">J'ai relevé le défi !</button><button class="btn" id="dAutre">Un autre défi</button></div>
+  </section>
+</div>
+
+<style>
+dialog{border:0;border-radius:10px;background:var(--card);color:var(--ink);max-width:min(560px,92vw);padding:24px}
+dialog::backdrop{background:#0008}
+dialog ul{padding-left:20px;margin:12px 0 18px}
+dialog li{margin:4px 0}
+.note{font-size:13px;color:var(--soft);margin-top:26px;text-align:center}
+</style>
+<style>
+#lecteur{padding:0;width:min(960px,100vw);max-width:100vw;background:#000;border-radius:0}
+#lecteur .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;background:var(--card)}
+#lecteur .bar b{font-family:Fredoka,Nunito,sans-serif;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ecran{position:relative;aspect-ratio:16/9;max-height:80vh;margin:0 auto}
+#ecran.court{aspect-ratio:9/16;height:80vh;max-width:100vw}
+#ecran iframe,#ecran #yt{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* Le voile : posé sur la vidéo, il attrape tous les doigts (logo, titre, suggestions de YouTube deviennent intouchables) */
+#voile{position:absolute;inset:0;z-index:2;background:transparent}
+#fin{position:absolute;inset:0;z-index:3;display:none;place-items:center;background:#000 center/cover no-repeat}
+#fin.on{display:grid}
+#fin button{background:#d92d2d;color:#fff;border:0;border-radius:999px;min-height:56px;padding:10px 24px;font-weight:800;font-size:18px}
+.cmd{display:flex;align-items:center;gap:8px;padding:10px;background:var(--card)}
+.cmd button{min-width:48px;min-height:48px;border:0;border-radius:12px;background:light-dark(#f1e4d4,#4a3a2e);font-weight:800;font-size:16px}
+.cmd button#cVit{min-width:52px;font-size:15px}
+.cmd button#cLec{background:#d92d2d;color:#fff;font-size:20px}
+.cmd input{flex:1;accent-color:#d92d2d;min-width:0}
+.cmd span{font-size:13px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* Sur téléphone, la barre de progression passe sur sa propre ligne pour rester facile à attraper */
+@media(max-width:480px){.cmd{flex-wrap:wrap}.cmd input{order:5;flex-basis:100%;height:28px}.cmd span{margin-left:auto}}
+</style>
+<dialog id="lecteur"><div class="bar"><b id="lecT"></b><button class="btn" id="lecF">✕ Fermer</button></div><div id="ecran"></div><div class="cmd" id="cmd"><button id="cMoins" aria-label="Reculer de 10 secondes">−10</button><button id="cLec" aria-label="Lecture ou pause">❚❚</button><button id="cPlus" aria-label="Avancer de 10 secondes">+10</button><button id="cVit" aria-label="Vitesse de lecture">1×</button><input type="range" id="cPos" min="0" max="100" value="0" step="1" aria-label="Position dans la vidéo"><span id="cTps">0:00</span></div></dialog>
+<p id="version" style="text-align:center;font-size:13px;color:var(--soft);margin:28px 0 0"></p>
+<style>
+#dlg{width:min(760px,100vw);max-width:100vw;max-height:100vh;height:100%;margin:0 auto;border-radius:0;padding:18px max(4vw,14px) 28px;background:var(--bg)}
+#dlg .tete{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
+.carnet{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.page{background:var(--card);border-radius:4px;padding:10px 10px 12px;box-shadow:0 3px 0 light-dark(#a9825a,#14100c);position:relative}
+.page:nth-child(odd){transform:rotate(-1deg)}.page:nth-child(even){transform:rotate(1deg)}
+.page::before{content:"";position:absolute;top:-8px;left:50%;width:60px;height:18px;background:var(--tape);transform:translateX(-50%) rotate(-4deg);z-index:1}
+.photo{aspect-ratio:1;border-radius:2px;background:light-dark(#efe3d3,#2a2019) center/cover no-repeat;display:grid;place-items:center;font-size:34px;border:0;width:100%;padding:0}
+.page h4{font-family:Fredoka,Nunito,sans-serif;font-size:15px;line-height:1.2;margin:8px 0 2px}
+.page small{color:var(--soft);font-size:13px}
+.page .mini{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.page .mini button,.page .mini a{color:inherit;min-height:36px;padding:4px 10px;font-size:14px}
+#bravo{text-align:center;max-width:min(420px,92vw)}
+#bravo h2{font-size:30px;margin-bottom:6px}
+#bravo .acts{justify-content:center;margin-top:16px}
+</style>
+<dialog id="dlg"><div class="tete"><h2 style="font-size:28px">Mon carnet de créations</h2><button class="btn" id="fermer">Fermer</button></div><div id="dlgB"></div></dialog>
+<dialog id="bravo"><h2>Bravo ! 🎉</h2><p id="bravoT"></p><p>Prends une photo de ta création pour ton carnet ?</p><div class="acts"><button class="btn main" id="bravoPhoto">📷 Prendre une photo</button><button class="btn" id="bravoNon">Plus tard</button></div></dialog>
+<input type="file" id="appareil" accept="image/*" capture="environment" hidden>
+
+</div>
+
+<script>
+{
+// La liste de départ, rangée dans l'appli : elle sert si le tableau Google ne répond pas
+const BASE=[
+["Bateau en papier","Origami",5,"Facile","l_YlD6fFNMg","1 feuille"],
+["Étoile 3D en origami","Origami",15,"Facile","spBc3ngIVE8","Papier, ciseaux"],
+["Fidget toys en papier","Jouets",15,"Facile","TBGwRAVHtig","Papier, sans colle"],
+["Fidget spinner en papier","Jouets",15,"Moyen","K4mG2fPmDpQ","Papier"],
+["Pop It en papier","Jouets",20,"Facile","_QqIvmBgvY0","Papier, ciseaux, colle"],
+["Pop It en origami","Jouets",20,"Moyen","5zs2ZI_oX0Q","Papier"],
+["Marque-page cœur","Marque-pages",10,"Facile","gjVBtlRisiw","1 feuille"],
+["Marque-page papillon","Marque-pages",10,"Facile","vpNZdcqNBlE","1 feuille"],
+["Marque-page chat","Marque-pages",10,"Facile","jl1bGmA38ec","Papier, feutres"],
+["Marque-page kawaii","Marque-pages",15,"Facile","ew9FK6ZsaZQ","Papier, feutres"],
+["Marque-page coin en cœur","Marque-pages",10,"Facile","jziG-hIeCeQ","1 feuille"],
+["Marque-pages fleuris","Marque-pages",20,"Facile","yAVUcSvgcdg","Chutes de papier, colle, ciseaux"],
+["Boîte en papier (A4)","Boîtes",10,"Facile","B7GtYR-25Fk","1 feuille A4"],
+["Boîte rectangulaire","Boîtes",15,"Facile","cIiKupkzEqQ","Papier"],
+["Boîte cadeau en papier","Boîtes",15,"Facile","Dq7FWlkREwU","Papier"],
+["Mini boîte à tiroir","Boîtes",20,"Moyen","ygIO9aHYCrw","Papier, colle"],
+["Boîte à fermeture magique","Boîtes",20,"Moyen","8AWlQSY_HNo","Papier, sans colle"],
+["Mini carnet de 16 pages","Carnets",5,"Facile","s:5dwDU3SVjUI","1 feuille, ciseaux"],
+["Carnet miniature en origami","Carnets",10,"Facile","iyiWioLhfPg","Papier"],
+["Petit cahier à secrets","Carnets",15,"Facile","taNDylUSbBc","Papier"],
+["Mini carnet trop mignon","Carnets",20,"Facile","ktpHYguTX5M","Papier, colle, feutres"],
+["Mini carnet secret","Carnets",30,"Moyen","8IEYpEQAMSE","2 feuilles A4, feutres, colle forte"],
+["Mini carnets kawaii","Carnets",30,"Moyen","vHnZQ6_l_3w","Papier, colle"],
+["Carte pop-up facile","Cartes",15,"Facile","TK8MoizLl0Y","Papier épais, ciseaux, colle"],
+["Carte d'anniversaire origami","Cartes",15,"Facile","PROlsW6dR04","Papier"],
+["2 cartes pop-up faciles","Cartes",20,"Facile","BPiBeYxeVkQ","Papier épais, ciseaux, colle"],
+["Carte pop-up effet waouh","Cartes",20,"Facile","ZOFC2IUQx_A","Papier épais, ciseaux, colle"],
+["Carte pop-up chat caché","Cartes",20,"Facile","ugLF2VTi-pk","Papier épais, ciseaux, colle"],
+["Carte à ouverture pop-up","Cartes",25,"Moyen","T91rM6Lg8Ck","Papier épais, ciseaux, colle"],
+["Carte d'anniversaire interactive","Cartes",30,"Moyen","yhqpVJS8DSU","Papier épais, ciseaux, colle"],
+["Carte de vœux pop-up 3D","Cartes",30,"Moyen","HsrfPksGBcc","Papier épais, ciseaux, colle"],
+["Ange de Noël en papier","Noël",10,"Facile","JdjLzxUAkDU","Papier"],
+["Flocon de neige en papier","Noël",15,"Facile","ZBUTA0p-E5g","Feuille A4, ciseaux, colle"],
+["Sapins en papier","Noël",15,"Facile","Ml9fK3Y3Y0Q","Papier, ciseaux, colle"],
+["Étoile de Noël","Noël",20,"Facile","sHTgENXvfa8","8 carrés de papier, colle"],
+["Boule de Noël en origami","Noël",30,"Moyen","UPWPt8hfFW4","Papier"],
+["Calendrier de l'Avent","Noël",60,"Moyen","BA8_XZ07GA4","Boîtes d'allumettes ou papier, colle"],
+["Avion en pince à linge","Petits objets",15,"Facile","7u3O5gekjOE","1 pince à linge, 3 bâtonnets, colle"],
+["Boîte d'allumettes à fabriquer","Petits objets",15,"Facile","dxD53q9bcPg","Papier, règle, colle"],
+["Magnets papillons","Petits objets",20,"Facile","YRGtsuG3Vzw","Petites pinces à linge, papier, aimants"],
+["Mini inventions en boîtes d'allumettes","Petits objets",20,"Facile","9FxZqqHyTZ0","Boîtes d'allumettes vides"],
+["Mini commode en boîtes d'allumettes","Petits objets",40,"Moyen","yQPNL6mz4rc","Boîtes d'allumettes, colle, papier"],
+["Petit meuble en boîtes d'allumettes","Petits objets",40,"Moyen","r8fPIy_72KM","Boîtes d'allumettes, colle, papier"],
+["Boîte de rangement en carton","Carton",45,"Moyen","IbAJrSJlZCM","Boîte à chaussures, papier, colle"],
+["Objets en carton recyclé","Carton",45,"Moyen","3Au3lJ8Gg70","Carton, ciseaux, colle"],
+["Distributeur de bonbons","Carton",60,"Moyen","4hvHKnOYpIk","Carton, colle, cutter — attention aux doigts !!"],
+["Distributeurs licorne et panda","Carton",60,"Moyen","0phOrYxXsWc","Carton, colle chaude — attention aux doigts !!"],
+["Distributeur de chewing-gums","Carton",60,"Moyen","NAH3HnDBEFs","Carton, colle, bocal"],
+["Machine à bonbons à pièce","Carton",90,"Difficile","IjU8P1_FSok","Carton, bâtonnets, pics, ressorts de stylo"],
+["Maison miniature","Carton",90,"Moyen","cWKzU30mtac","Boîte à chaussures, papier, colle"],
+["Le verre renversé","Expériences",10,"Facile","QvZSkd8lL1c","Verre, eau, carton fin (au-dessus de l'évier !)"],
+["Fleur de papier qui s'ouvre sur l'eau","Expériences",10,"Facile","AUYXrD_b1nk","Papier, feutres, ciseaux, assiette d'eau"],
+["Pont en papier super solide","Expériences",10,"Facile","akNGs-YVzcQ","Papier, 2 livres, petits objets"],
+["Fusée en papier à lancer avec une paille","Expériences",15,"Facile","_2gHnHzDMFs","Papier, scotch, paille"],
+["Expérience choisie par papa ou maman","Expériences",15,"Facile","RU1wO2GpjKw","Voir la vidéo"],
+["3 expériences avec peu de matériel","Expériences",20,"Facile","tZ4lCI6Pyoo","Matériel de la maison"],
+["Fusée en rouleau de carton","Expériences",30,"Facile","7fOHfKKAju8","Rouleau en carton, papier, colle"],
+["5 expériences de chimie sans danger","Expériences",30,"Facile","Ai4JB_lLcVw","Ingrédients de la cuisine"],
+["5 expériences avec les produits du placard","Expériences",30,"Moyen","jb6OCA3CdUE","Produits du placard — attention aux doigts !!"],
+["5 expériences faciles et rigolotes","Expériences",30,"Facile","SX_3pIdvElQ","Ingrédients de la maison"]
+].map(([t,th,m,n,id,mat])=>({t,th,m,n,id,mat}));
+let V=BASE;
+
+// Fiches et défis de départ : remplacés par les onglets « Fiches » et « Défis » du tableau quand il répond
+let F=[
+{id:"f1",t:"Mini carnet de 8 pages",th:"Carnets",m:10,mat:"1 feuille A4, ciseaux",s:[
+"Plie la feuille en deux en joignant les petits côtés, puis encore en deux, puis encore en deux. Déplie : tu dois voir 8 petits rectangles.",
+"Replie la feuille en deux en joignant les petits côtés (comme une carte).",
+"Du côté du pli, coupe le long du pli du milieu jusqu'au croisement des plis. Ne va pas plus loin !",
+"Déplie, puis replie la feuille en deux dans l'autre sens, dans la longueur : la fente est en haut.",
+"Tiens les deux bouts et pousse-les l'un vers l'autre. La fente s'ouvre et forme une croix.",
+"Rabats les pages les unes sur les autres pour fermer ton carnet. Il ne reste qu'à décorer la couverture !"],tip:"Avec une feuille de couleur, ton carnet est déjà joli avant même de le décorer."},
+{id:"f2",t:"Marque-page coin",th:"Marque-pages",m:10,mat:"1 carré de papier (15 cm), feutres",s:[
+"Plie ton carré en deux en diagonale pour faire un triangle. Le long côté est en bas.",
+"Prends seulement la pointe du haut de la feuille de dessus et rabats-la jusqu'au milieu du bord du bas.",
+"Rabats le coin de droite jusqu'à la pointe du haut, marque bien le pli, puis déplie. Fais pareil avec le coin de gauche.",
+"Glisse le coin de droite dans la petite poche juste devant (entre la pointe rabattue et le dos). Fais pareil à gauche.",
+"Tu obtiens un carré avec une poche en triangle : c'est ton marque-page ! Glisse-le sur le coin d'une page.",
+"Décore-le : des yeux et des dents pour un monstre, des oreilles pour un chat…"],tip:"Le monstre qui mange les pages est un grand classique."},
+{id:"f3",t:"Boîte en origami (masu)",th:"Boîtes",m:15,mat:"1 grand carré de papier",s:[
+"Plie ton carré en deux en diagonale, déplie. Fais pareil avec l'autre diagonale. Tu as une croix au milieu.",
+"Rabats les 4 coins exactement au centre.",
+"Plie le bord du haut jusqu'au milieu, marque bien, déplie. Pareil avec le bas, la gauche et la droite.",
+"Déplie les deux coins du haut et du bas. Il reste un long hexagone avec deux pointes.",
+"Relève les côtés gauche et droit pour qu'ils fassent deux murs bien droits.",
+"Relève le bout du haut : ses côtés rentrent tout seuls vers l'intérieur grâce aux plis. Rabats la pointe par-dessus le mur et dans le fond de la boîte.",
+"Fais pareil avec le bout du bas. Ta boîte est finie !"],tip:"Avec un carré un tout petit peu plus grand, tu peux faire un couvercle."},
+{id:"f4",t:"Carte pop-up qui sort toute seule",th:"Cartes",m:20,mat:"2 feuilles A4 (une de couleur), ciseaux, colle, feutres",s:[
+"Plie les deux feuilles en deux. La feuille de couleur sera la couverture.",
+"Prends l'autre feuille, pliée. Depuis le pli, fais deux coupes parallèles de 3 cm, espacées de 4 cm, au milieu.",
+"Rabats la languette entre les deux coupes vers l'avant, marque bien le pli, puis remets-la en place.",
+"Ouvre la feuille à moitié et pousse la languette vers l'intérieur : elle forme une petite marche.",
+"Dessine et découpe un personnage, un gâteau ou un cœur, et colle-le sur le devant de la marche (pas sur le pli !).",
+"Colle cette feuille dans la couverture, sans mettre de colle sur la marche. Écris ton message et décore !"],tip:"Fais plusieurs marches de tailles différentes pour un décor en 3D."},
+{id:"f5",t:"Flocon de neige découpé",th:"Noël",m:15,mat:"1 carré de papier blanc fin, ciseaux",s:[
+"Plie ton carré en deux en diagonale : un triangle.",
+"Plie encore en deux : un plus petit triangle.",
+"Plie encore une fois en deux. Ça fait épais, appuie bien.",
+"Découpe des petites formes sur les bords : triangles, demi-ronds, vagues. Coupe aussi la pointe si tu veux un trou au milieu.",
+"Attention : ne coupe jamais tout un côté plié d'un bout à l'autre, sinon ton flocon tombe en morceaux.",
+"Déplie doucement… et découvre ton flocon ! Il n'y en a pas deux pareils."],tip:"Le papier fin (papier calque, papier de soie) se découpe beaucoup plus facilement."},
+{id:"f6",t:"Cocotte en papier",th:"Jouets",m:15,mat:"1 carré de papier, feutres",s:[
+"Plie le carré en deux en diagonale, déplie, puis l'autre diagonale, déplie.",
+"Rabats les 4 coins au centre.",
+"Retourne la feuille.",
+"Rabats encore les 4 coins au centre.",
+"Écris un chiffre sur chacun des 8 petits triangles. Soulève chaque rabat et écris un gage ou une question dessous.",
+"Retourne, et colorie les 4 carrés de couleurs différentes.",
+"Plie en deux, puis glisse tes pouces et index sous les 4 carrés et pousse vers le centre. Ouvre et ferme : à toi de jouer !"],tip:"Invente des gages rigolos à faire avec ta famille."},
+{id:"f7",t:"Avion en papier qui va loin",th:"Origami",m:5,mat:"1 feuille A4",s:[
+"Pose la feuille en hauteur. Plie-la en deux dans la longueur, puis déplie.",
+"Rabats les deux coins du haut jusqu'au pli du milieu : tu as une pointe.",
+"Rabats encore les deux nouveaux bords penchés jusqu'au pli du milieu : la pointe devient plus fine.",
+"Plie l'avion en deux le long du pli du milieu, les rabats vers l'extérieur.",
+"Rabats chaque aile vers le bas, en alignant son bord penché avec le bas de l'avion.",
+"Ouvre un peu les ailes pour qu'elles soient bien à plat. Lance doucement, tout droit !"],tip:"Fais un concours : qui fait voler son avion le plus loin ?"},
+{id:"f8",t:"Guirlande de bonshommes",th:"Petits objets",m:15,mat:"1 bande de papier (10 × 30 cm), crayon, ciseaux",s:[
+"Plie la bande en accordéon : un pli devant, un pli derrière, tous les 5 cm.",
+"Garde l'accordéon fermé. Dessine un bonhomme sur le dessus : ses mains et ses pieds doivent toucher les deux bords pliés.",
+"Découpe autour du bonhomme, en serrant bien l'accordéon.",
+"Surtout, ne coupe pas au bout des mains et des pieds : c'est là qu'ils se tiennent entre eux.",
+"Déplie : tous tes bonshommes se donnent la main !",
+"Donne à chacun un visage et des habits différents."],tip:"Ça marche aussi avec des cœurs, des sapins ou des étoiles."}
+];
+let D=[
+"Fabrique un animal avec seulement 3 matériaux.","Crée une boîte qui ferme sans colle ni scotch.","Fabrique un objet qui bouge quand on souffle dessus.",
+"Fais une carte surprise pour quelqu'un de ta famille, sans le prévenir.","Une création entièrement d'une seule couleur.","Tout avec un seul rouleau de papier toilette.",
+"Défi sans ciseaux : tu as le droit de plier et de déchirer seulement.","Construis une mini maison pour une gomme ou un petit jouet.","La tour en papier la plus haute possible, qui tient debout toute seule.",
+"Un cadeau fabriqué en moins de 10 minutes chrono.","Transforme un emballage de la cuisine en quelque chose d'utile.","Fabrique un petit jeu pour jouer à deux.",
+"Un marque-page pour le livre que tu lis en ce moment.","Seulement des formes géométriques : ronds, carrés, triangles.","Fabrique le monstre le plus rigolo possible.",
+"Un objet utile pour ranger ton bureau.","Le pont en papier qui porte une gomme. Et deux gommes ?","Une décoration pour la porte de ta chambre.",
+"Fabrique un instrument de musique.","Un mini-livre qui raconte une histoire en 6 pages.","Fais quelque chose avec les chutes de papier de tes derniers bricolages.",
+"Fabrique un objet qui tient dans une boîte d'allumettes.","Crée un masque d'animal.","Décore une enveloppe et écris une lettre à quelqu'un."];
+const AIDE=["Pas besoin que ce soit parfait : c'est l'idée qui compte !","Prends une photo de ta création pour t'en souvenir.","Tu peux t'inspirer d'une vidéo ou d'une fiche."];
+const TH={"Origami":["#cfe8ff","M12 44 32 14l20 30z M32 14v30"],"Jouets":["#ffd6e5","M32 10a22 22 0 1 0 .1 0z M32 22a10 10 0 1 0 .1 0z"],"Marque-pages":["#e8dcff","M20 8h24v48L32 46 20 56z"],"Boîtes":["#c9f1ec","M10 24 32 14l22 10v22L32 56 10 46z M10 24l22 10 22-10 M32 34v22"],"Carnets":["#fff0b8","M16 10h30v44H16z M22 10v44 M28 22h12 M28 30h12"],"Cartes":["#ffd9cc","M8 18h48v32H8z M8 18l24 18 24-18"],"Noël":["#d6f5d0","M32 8l16 22H38l12 18H14l12-18H16z M28 48h8v8h-8z"],"Petits objets":["#ffe3c2","M24 8h16v20l-4 28h-8l-4-28z M24 28h16"],"Expériences":["#d4ecff","M26 8h12 M29 8v16L15 50a4 4 0 0 0 4 6h26a4 4 0 0 0 4-6L35 24V8 M21 42h22"],"Carton":["#ead7c0","M8 22h48v32H8z M8 22l8-12h32l8 12 M26 22v10h12V22"]};
+const T=[5,10,15,20,30,45,60];
+// Thème des vidéos ajoutées sans thème (ou avec un thème inconnu)
+TH["Récup"]=["#d8f0d2","M27 8h10v6l5 7v35H22V21l5-7z M22 33h20 M22 45h20"];
+TH["Nouveautés"]=["#ffe0e0","M32 8l6 16h17l-14 10 5 17-14-10-14 10 5-17L9 24h17z"];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let temps=null,theme=null,vus=new Set(),tours=0;const MAXT=2;
+let faits=[];try{faits=JSON.parse(localStorage.getItem("gaby-faits")||"[]")}catch(e){}
+// ♥ aimées et 👎 écartées (ne reviennent jamais), gardées sur le téléphone
+const lire=k=>{try{return JSON.parse(localStorage.getItem(k)||"[]")}catch(e){return[]}};
+const ecrire=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let aimes=lire("gaby-aimes"),ecartes=lire("gaby-ecartes");
+const majPref=()=>{$("#nbPref").textContent=aimes.length?"("+aimes.length+")":""};
+const save=()=>{try{localStorage.setItem("gaby-faits",JSON.stringify(faits))}catch(e){}};
+const majCrea=()=>{$("#nbCrea").textContent=faits.length};
+
+$("#temps").innerHTML=T.map(m=>`<button class="chip" aria-pressed="false" data-m="${m}">${m===60?"1 h et +":m+" min"}</button>`).join("");
+// Les thèmes en grandes tuiles colorées, avec leur pictogramme
+// Seuls les thèmes qui ont des vidéos sont montrés
+const ORDRE=["Carton","Récup","Expériences"];
+const tuiles=()=>{$("#themes").innerHTML=[...ORDRE,...Object.keys(TH).filter(k=>!ORDRE.includes(k))].filter(k=>TH[k]).filter(k=>V.some(v=>v.th===k&&!ecartes.includes(v.id))).map(k=>`<button class="tile" style="background:${TH[k][0]}" aria-pressed="false" data-t="${esc(k)}"><svg viewBox="0 0 64 64" fill="none" stroke="#3b2414" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${TH[k][1]}"/></svg>${esc(k)}</button>`).join("");};
+tuiles();
+const etat=()=>{$("#go").disabled=!(temps||theme)};
+$("#temps").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const m=+b.dataset.m;temps=temps===m?null:m;document.querySelectorAll("#temps .chip").forEach(c=>c.setAttribute("aria-pressed",+c.dataset.m===temps));etat()});
+$("#themes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const t=b.dataset.t;theme=theme===t?null:t;document.querySelectorAll("#themes .tile").forEach(c=>c.setAttribute("aria-pressed",c.dataset.t===theme));etat()});
+
+let mode="choix";
+const candidats=()=>V.filter(v=>!ecartes.includes(v.id)&&(mode==="surprise"||((!theme||v.th===theme)&&(!temps||(temps===60?v.m>=45:v.m<=temps&&v.m>=Math.min(temps*0.4,temps-5)))))&&!vus.has(v.id));
+const melange=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const vid=id=>id.replace(/^s:/,"").replace(/@.*$/,"");
+const img=id=>"https://i.ytimg.com/vi/"+vid(id)+"/hqdefault.jpg";
+const url=id=>id.startsWith("s:")?"https://www.youtube.com/shorts/"+id.slice(2):"https://www.youtube.com/watch?v="+id;
+
+// Dessine les cartes d'idées
+function cartes(l){$("#liste").innerHTML=l.map(v=>{const [bg,d]=TH[v.th];const f=faits.includes(v.id);return `<article class="idea"><button class="pic" style="background:${bg}" data-voir="${esc(v.id)}" aria-label="Regarder ${esc(v.t)}"><svg viewBox="0 0 64 64" fill="none" stroke="#3b2414" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${d}"/></svg><img src="${img(v.id)}" alt="" loading="lazy" onerror="this.remove()"><span class="play">▶</span></button><div><h3>${esc(v.t)}</h3><div class="meta"><span>⏱ ${v.m} min</span><span>${esc(v.n)}</span><span>${esc(v.th)}</span></div><p class="mat">Il te faut : ${esc(v.mat)}</p><div class="acts"><button class="btn main" data-voir="${esc(v.id)}">▶ Regarder</button><button class="btn${f?" done":""}" data-fait="${esc(v.id)}">${f?"✓ Déjà fait":"J'ai fini !"}</button><button class="btn ico${aimes.includes(v.id)?" on":""}" data-aime="${esc(v.id)}" aria-label="J'aime">${aimes.includes(v.id)?"♥":"♡"}</button><button class="btn ico" data-ecarte="${esc(v.id)}" aria-label="Je n'aime pas">👎</button></div></div></article>`}).join("")}
+function proposer(){
+  // Surprise : une seule idée, les aimées et les pas-encore-faites passent devant
+  const n=mode==="surprise"?1:3;
+  const c=melange(candidats()).sort((a,b)=>(faits.includes(a.id)-faits.includes(b.id))||(mode==="surprise"?aimes.includes(b.id)-aimes.includes(a.id):0)).slice(0,n);
+  c.forEach(v=>vus.add(v.id));
+  const L=$("#liste");
+  if(!c.length){L.innerHTML=`<div class="empty"><h3>Plus d'idées pour ce choix !</h3><p>Change le temps ou le thème pour en découvrir d'autres.</p></div>`}
+  else cartes(c);
+  const r=MAXT-tours;
+  $("#autres").hidden=!c.length||r<=0||!candidats().length;
+  $("#reste").textContent=!c.length?"":r>0&&candidats().length?`Pas convaincue ? Encore ${r} tirage${r>1?"s":""}.`:"Voilà tes idées : à toi de choisir !";
+  $("#idees").hidden=false;$("#idees").scrollIntoView({behavior:"smooth"});
+}
+$("#go").addEventListener("click",()=>{mode="choix";vus=new Set();tours=0;proposer()});
+$("#surprise").addEventListener("click",()=>{mode="surprise";vus=new Set();tours=0;proposer()});
+// Mes préférées : toutes les vidéos aimées, sans tirage
+$("#prefs").addEventListener("click",()=>{const l=V.filter(v=>aimes.includes(v.id)&&!ecartes.includes(v.id));
+  if(!l.length){$("#liste").innerHTML=`<div class="empty"><h3>Pas encore de préférée</h3><p>Touche le ♡ d'une idée qui te plaît pour la retrouver ici.</p></div>`}
+  else{mode="prefs";vus=new Set();$("#liste").innerHTML="";cartes(l)}
+  $("#autres").hidden=true;$("#reste").textContent=l.length?"Tes idées préférées":"";$("#idees").hidden=false;$("#idees").scrollIntoView({behavior:"smooth"})});
+$("#autres").addEventListener("click",()=>{tours++;proposer()});
+// onglets
+document.querySelector(".nav").addEventListener("click",e=>{const b=e.target.closest("[data-vue]");if(!b)return;document.querySelectorAll(".nav button").forEach(x=>x.setAttribute("aria-selected",x===b));document.querySelectorAll(".vue").forEach(v=>v.hidden=v.id!=="v-"+b.dataset.vue);window.scrollTo(0,0)});
+// fiches
+const icone=th=>{const [bg,d]=TH[th];return `<span class="pic" style="background:${bg}"><svg viewBox="0 0 64 64" fill="none" stroke="#3b2414" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${d}"/></svg></span>`};
+const listeF=()=>{$("#flist").innerHTML=F.map(f=>`<button class="fc" data-f="${f.id}">${icone(f.th)}<span><h3>${esc(f.t)}</h3><span class="meta"><span>⏱ ${f.m} min</span><span>${f.s.length} étapes</span>${faits.includes(f.id)?"<span>✓ fait</span>":""}</span></span></button>`).join("")};
+// ===== Les dessins des étapes =====
+// dessins.json (livré avec l'appli) donne un schéma par étape ; l'onglet « Dessins » du tableau peut en ajouter ou en remplacer.
+// Un dessin est soit du SVG, soit le lien d'une image. Il est toujours affiché comme une image (<img>) : aucun script ne peut s'exécuter.
+let DESSINS={};
+fetch("dessins.json").then(r=>r.json()).then(j=>{DESSINS={...j,...DESSINS}}).catch(()=>{});
+function dessin(titre,i){const d=(DESSINS[titre]||[])[i];if(!d)return"";
+  const src=/^https:\/\//.test(d)?d:/^\s*<svg[\s>]/i.test(d)?"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(d):"";
+  return src?`<img class="schema" src="${esc(src)}" alt="Schéma de l'étape ${i+1}">`:""}
+let fc=null,et=0;
+function montrer(){const f=fc,e=$("#fiche"),fin=et>=f.s.length;
+ e.innerHTML=`<div class="nav2" style="margin-bottom:10px"><button class="btn" id="fRet">← Fiches</button></div><h2 class="q">${esc(f.t)}</h2>`+
+ (et<0?`<p class="hint">⏱ ${f.m} min environ</p><p><b>Il te faut :</b> ${esc(f.mat)}</p><div class="astuce">💡 ${esc(f.tip)}</div><button class="go" id="fNext">C'est parti !</button>`:
+ fin?`<p class="defi">Bravo, c'est fini !</p><div class="acts"><button class="btn main" id="fFin">${faits.includes(f.id)?"✓ Déjà dans mes créations":"Ajouter à mes créations"}</button><button class="btn" id="fPrev">Revoir la dernière étape</button></div>`:
+ `<div class="dots">${f.s.map((_,i)=>`<i class="${i<=et?"on":""}"></i>`).join("")}</div><div class="num">${et+1}</div>${dessin(f.t,et)}<p class="step">${esc(f.s[et])}</p><div class="nav2"><button class="btn" id="fPrev">← Avant</button><button class="btn main" id="fNext">${et===f.s.length-1?"Terminé !":"Suivant →"}</button></div>`);
+ $("#fListe").hidden=true;e.hidden=false;window.scrollTo(0,0)}
+$("#flist").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;fc=F.find(f=>f.id===b.dataset.f);et=-1;montrer()});
+$("#fiche").addEventListener("click",e=>{const id=e.target.id;
+ if(id==="fRet"){$("#fiche").hidden=true;$("#fListe").hidden=false;listeF()}
+ else if(id==="fNext"){et++;montrer()}
+ else if(id==="fPrev"){et=Math.max(et-1,-1);montrer()}
+ else if(id==="fFin"){terminer(fc.id,fc.t);montrer()}});
+listeF();
+// défi du jour
+const auj=new Date(),cle=auj.getFullYear()+"-"+(auj.getMonth()+1)+"-"+auj.getDate();
+let dj=0;try{const o=JSON.parse(localStorage.getItem("gaby-defi")||"{}");if(o.j===cle)dj=o.n||0}catch(e){}
+const base=Math.floor(new Date(auj.getFullYear(),auj.getMonth(),auj.getDate())/864e5);
+function defi(){if(!D.length)return;const i=(base*7+dj*11)%D.length,id="d:"+D[i];$("#dDate").textContent="Défi du "+auj.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});$("#dTexte").textContent=D[i];$("#dAide").textContent=AIDE[base%AIDE.length];
+ $("#dAutre").hidden=dj>=1;const f=faits.includes(id);$("#dFait").textContent=f?"✓ Défi relevé !":"J'ai relevé le défi !";$("#dFait").dataset.id=id}
+$("#dAutre").addEventListener("click",()=>{dj=1;try{localStorage.setItem("gaby-defi",JSON.stringify({j:cle,n:1}))}catch(e){}defi()});
+$("#dFait").addEventListener("click",e=>{const id=e.currentTarget.dataset.id;terminer(id,"Défi : "+id.slice(2));defi()});
+defi();
+// ---- Le lecteur verrouillé ----
+// On utilise le lecteur officiel de YouTube (son « API iframe ») sans ses boutons à lui (controls:0),
+// et on pose un voile transparent par-dessus : Gaby ne peut toucher que les boutons de l'appli.
+let lecteur=null,tic=null,apiPrete=null;
+function chargerApi(){if(apiPrete)return apiPrete;apiPrete=new Promise((ok,ko)=>{if(window.YT&&YT.Player)return ok();window.onYouTubeIframeAPIReady=ok;const sc=document.createElement("script");sc.src="https://www.youtube.com/iframe_api";sc.onerror=ko;document.head.appendChild(sc);setTimeout(()=>ko(new Error("lent")),8000)});return apiPrete}
+const mmss=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
+let enCours=null;
+function voir(id){const v=V.find(x=>x.id===id);if(!v)return;enCours=id;$("#lecT").textContent=v.t;
+  const e=$("#ecran");e.className=id.startsWith("s:")?"court":"";
+  e.innerHTML=`<div id="yt"></div><div id="voile"></div><div id="fin" style="background-image:url('${img(id)}')"><button id="revoir">↻ Revoir</button></div>`;
+  vitesse=1;$("#cVit").textContent="1×";$("#cLec").textContent="❚❚";$("#cPos").value=0;$("#cTps").textContent="0:00";$("#cmd").hidden=false;
+  $("#lecteur").showModal();
+  chargerApi().then(()=>{
+    lecteur=new YT.Player("yt",{host:"https://www.youtube-nocookie.com",videoId:vid(id),
+      playerVars:{start:v.deb||0,...(v.fin?{end:v.fin}:{}),controls:0,rel:0,modestbranding:1,playsinline:1,disablekb:1,fs:0,iv_load_policy:3,autoplay:1},
+      events:{onStateChange:ev=>{
+        // 0 = fini : l'affiche de la vidéo recouvre les suggestions de YouTube
+        if(ev.data===0){$("#fin").classList.add("on");$("#cLec").textContent="▶"}
+        else if(ev.data===1){if(v.fin&&lecteur.getCurrentTime()>=v.fin-0.3){lecteur.pauseVideo()}$("#fin").classList.remove("on");$("#cLec").textContent="❚❚"}
+        else if(ev.data===2)$("#cLec").textContent="▶"}}});
+    clearInterval(tic);tic=setInterval(()=>{if(!lecteur||!lecteur.getDuration)return;
+      // Pour un passage, la barre va de son début à sa fin
+      const d0=v.deb||0,d1=v.fin||lecteur.getDuration()||0,t=lecteur.getCurrentTime()||0;
+      if(v.fin&&t>=v.fin&&lecteur.getPlayerState()===1){lecteur.pauseVideo();$("#fin").classList.add("on");$("#cLec").textContent="▶"}
+      if(d1>d0){$("#cPos").min=Math.floor(d0);$("#cPos").max=Math.floor(d1);$("#cPos").value=Math.floor(t)}
+      $("#cTps").textContent=mmss(t-d0)+" / "+mmss(d1-d0)},500);
+  }).catch(()=>{
+    // Si le lecteur de YouTube ne se charge pas, on revient au lecteur simple
+    $("#cmd").hidden=true;const f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+vid(id)+"?rel=0&modestbranding=1&playsinline=1&autoplay=1"+(v.deb?"&start="+v.deb:"")+(v.fin?"&end="+v.fin:"");f.allow="autoplay; encrypted-media";f.title=v.t;e.replaceChildren(f)});
+}
+// Vitesse : chaque appui passe à la vitesse suivante (ralenti pour bien voir un pliage, accéléré pour avancer)
+const VITESSES=[0.5,0.75,1,1.25,1.5,2];let vitesse=1;
+const nomV=v=>(v===0.5?"½":v===0.75?"¾":String(v).replace(".",","))+"×";
+$("#cVit").addEventListener("click",()=>{vitesse=VITESSES[(VITESSES.indexOf(vitesse)+1)%VITESSES.length];if(lecteur&&lecteur.setPlaybackRate)lecteur.setPlaybackRate(vitesse);$("#cVit").textContent=nomV(vitesse)});
+const basculer=()=>{if(!lecteur||!lecteur.getPlayerState)return;lecteur.getPlayerState()===1?lecteur.pauseVideo():lecteur.playVideo()};
+const saut=d=>{if(lecteur&&lecteur.seekTo)lecteur.seekTo(Math.max(0,lecteur.getCurrentTime()+d),true)};
+$("#ecran").addEventListener("click",e=>{if(e.target.id==="voile")basculer();if(e.target.id==="revoir"&&lecteur){const v=V.find(x=>x.id===enCours);lecteur.seekTo(v&&v.deb||0,true);lecteur.playVideo()}});
+$("#cLec").addEventListener("click",basculer);$("#cMoins").addEventListener("click",()=>saut(-10));$("#cPlus").addEventListener("click",()=>saut(10));
+$("#cPos").addEventListener("input",e=>{if(lecteur&&lecteur.seekTo)lecteur.seekTo(+e.target.value,true)});
+const fermerLec=()=>{if($("#lecteur").open)$("#lecteur").close()};
+$("#lecF").addEventListener("click",fermerLec);
+$("#lecteur").addEventListener("close",()=>{clearInterval(tic);try{lecteur&&lecteur.destroy()}catch(e){}lecteur=null;$("#ecran").replaceChildren()});
+$("#liste").addEventListener("click",e=>{const w=e.target.closest("[data-voir]");if(w){voir(w.dataset.voir);return}
+  const a=e.target.closest("[data-aime]");if(a){const id=a.dataset.aime;aimes=aimes.includes(id)?aimes.filter(x=>x!==id):[...aimes,id];ecrire("gaby-aimes",aimes);const on=aimes.includes(id);a.classList.toggle("on",on);a.textContent=on?"♥":"♡";majPref();return}
+  const x=e.target.closest("[data-ecarte]");if(x){const id=x.dataset.ecarte;ecartes=[...ecartes,id];aimes=aimes.filter(y=>y!==id);ecrire("gaby-ecartes",ecartes);ecrire("gaby-aimes",aimes);majPref();
+    x.closest(".idea").outerHTML=`<div class="gone"><span>Cette idée ne reviendra plus.</span><button class="btn" data-remet="${esc(id)}">Annuler</button></div>`;return}
+  const r=e.target.closest("[data-remet]");if(r){ecartes=ecartes.filter(y=>y!==r.dataset.remet);ecrire("gaby-ecartes",ecartes);r.parentElement.outerHTML=`<div class="gone"><span>C'est remis !</span></div>`;return}const b=e.target.closest("[data-fait]");if(!b)return;const id=b.dataset.fait;if(faits.includes(id)){faits=faits.filter(x=>x!==id);b.className="btn";b.textContent="J'ai fini !"}else{b.className="btn done";b.textContent="✓ Bravo !";terminer(id);return}save();majCrea()});
+// ===== Le carnet de créations =====
+// Pour chaque création terminée : son titre et sa date (localStorage), et sa photo (IndexedDB, plus adapté aux images).
+// Tout reste sur ce téléphone : rien n'est envoyé sur Internet.
+let carnet={};try{carnet=JSON.parse(localStorage.getItem("gaby-carnet")||"{}")}catch(e){}
+const saveCarnet=()=>{try{localStorage.setItem("gaby-carnet",JSON.stringify(carnet))}catch(e){}};
+const titreDe=id=>(carnet[id]&&carnet[id].t)||(V.find(v=>v.id===id)||F.find(f=>f.id===id)||{}).t||(id.startsWith("d:")?"Défi : "+id.slice(2):"Création");
+let bdd=null;
+const ouvrirBdd=()=>bdd||(bdd=new Promise((ok,ko)=>{try{const r=indexedDB.open("gaby",1);r.onupgradeneeded=()=>r.result.createObjectStore("photos");r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}}));
+const photoMettre=async(id,blob)=>{const db=await ouvrirBdd();return new Promise((ok,ko)=>{const t=db.transaction("photos","readwrite");t.objectStore("photos").put(blob,id);t.oncomplete=ok;t.onerror=()=>ko(t.error)})};
+const photoLire=async id=>{try{const db=await ouvrirBdd();return await new Promise(ok=>{const r=db.transaction("photos").objectStore("photos").get(id);r.onsuccess=()=>ok(r.result||null);r.onerror=()=>ok(null)})}catch(e){return null}};
+// Réduit la photo (1280 px au plus) pour ne pas remplir le téléphone
+async function reduire(fichier){try{const im=await createImageBitmap(fichier);const k=Math.min(1,1280/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);return await new Promise(ok=>c.toBlob(b=>ok(b||fichier),"image/jpeg",0.82))}catch(e){return fichier}}
+// Appelé par tous les « J'ai fini ! » (vidéos, fiches, défis)
+let photoPour=null;
+function terminer(id,t){if(!faits.includes(id)){faits.push(id);save();majCrea()}carnet[id]={t:t||titreDe(id),d:Date.now()};saveCarnet();photoPour=id;$("#bravoT").textContent=carnet[id].t;$("#bravo").showModal()}
+const prendrePhoto=id=>{photoPour=id;$("#appareil").value="";$("#appareil").click()};
+$("#bravoPhoto").addEventListener("click",()=>{$("#bravo").close();prendrePhoto(photoPour)});
+$("#bravoNon").addEventListener("click",()=>$("#bravo").close());
+$("#appareil").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];if(!f||!photoPour)return;const b=await reduire(f);try{await photoMettre(photoPour,b)}catch(err){}ouvrirCarnet()});
+let urls=[];
+async function ouvrirCarnet(){urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
+  const ids=[...new Set([...Object.keys(carnet),...faits])].filter(id=>faits.includes(id)).sort((a,b)=>((carnet[b]||{}).d||0)-((carnet[a]||{}).d||0));
+  const B=$("#dlgB");
+  B.innerHTML=ids.length?`<div class="carnet">${ids.map(id=>{const d=(carnet[id]||{}).d;return `<div class="page" data-id="${esc(id)}"><button class="photo" data-photo="${esc(id)}" aria-label="Ajouter une photo">📷</button><h4>${esc(titreDe(id))}</h4><small>${d?new Date(d).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}):""}</small><div class="mini"><button class="btn" data-photo="${esc(id)}">📷 Photo</button></div></div>`}).join("")}</div>`:`<p>Pas encore de création. La première t'attend !</p>`;
+  const ec=V.filter(v=>ecartes.includes(v.id));
+  if(ec.length)B.insertAdjacentHTML("beforeend",`<h3 style="font-size:18px;margin-top:26px">Idées écartées</h3><ul>${ec.map(v=>`<li>${esc(v.t)} <button class="btn" style="min-height:36px;padding:2px 10px" data-remet2="${esc(v.id)}">Remettre</button></li>`).join("")}</ul>`);
+  if(!$("#dlg").open)$("#dlg").showModal();
+  // Les photos arrivent ensuite, une par une
+  for(const id of ids){const b=await photoLire(id);if(!b)continue;const u=URL.createObjectURL(b);urls.push(u);const p=B.querySelector(`.page[data-id="${CSS.escape(id)}"]`);if(!p)continue;
+    const ph=p.querySelector(".photo");ph.style.backgroundImage=`url(${u})`;ph.textContent="";
+    p.querySelector(".mini").insertAdjacentHTML("beforeend",`<a class="btn" href="${u}" download="${esc(titreDe(id)).replace(/[^\wÀ-ÿ -]/g,"")}.jpg">⬇ Garder</a>`)}}
+$("#dlgB").addEventListener("click",e=>{const b=e.target.closest("[data-photo]");if(b)prendrePhoto(b.dataset.photo)});
+$("#mesCrea").addEventListener("click",ouvrirCarnet);
+
+$("#fermer").addEventListener("click",()=>$("#dlg").close());
+$("#dlgB").addEventListener("click",e=>{const b=e.target.closest("[data-remet2]");if(!b)return;ecartes=ecartes.filter(y=>y!==b.dataset.remet2);ecrire("gaby-ecartes",ecartes);b.closest("li").remove()});
+majCrea();majPref();
+// Petite ligne en bas de l'écran : quelle version, et d'où vient la liste
+const VERSION="1.9";let source="liste de départ";
+const majVersion=()=>{$("#version").textContent=`Version ${VERSION} · ${source} (${V.length} vidéos)`};majVersion();
+// ---- La liste vient du tableau Google de maman ----
+// Le tableau est « publié sur le Web » au format CSV : l'appli le relit à chaque ouverture.
+// Seule la colonne « Lien » est obligatoire ; le reste a des valeurs par défaut.
+const TABLEAU="https://docs.google.com/spreadsheets/d/e/2PACX-1vSz2o14QwXpC1zfdOUditBzynCUEv0sSKBqVrPHHpJt3_d4kl3YGR5V5DcoPElq9nwmSXa2ITCCYtGk/pub?gid=884099339&single=true&output=csv";   // ← adresse CSV du tableau publié (à remplir)
+const idDe=l=>{const m=String(l).match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([A-Za-z0-9_-]{11})/);return m?(/shorts\//.test(l)?"s:":"")+m[1]:null};
+function csv(t){const L=[];let r=[],c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];
+  if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}
+  else if(ch=='"')q=true;else if(ch==","){r.push(c);c=""}else if(ch=="\n"){r.push(c);L.push(r);r=[];c=""}else if(ch!="\r")c+=ch}
+  if(c||r.length){r.push(c);L.push(r)}return L}
+let titres={};try{titres=JSON.parse(localStorage.getItem("gaby-titres")||"{}")}catch(e){}
+function depuisTableau(txt){const L=csv(txt);if(L.length<2)return null;
+  const h=L[0].map(x=>x.trim().toLowerCase()),col=n=>h.findIndex(x=>x.startsWith(n));
+  const cD=col("déb")>=0?col("déb"):col("deb"),cF=col("fin"),cL=col("lien"),cT=col("titre"),cTh=col("th"),cM=col("temps"),cN=col("niveau"),cMat=col("mat"),cC=col("cacher");
+  // « 1:30 », « 90 » ou « 1:02:05 » → nombre de secondes
+  const sec=x=>{x=String(x||"").trim();if(!x)return 0;return x.split(/[:hm.]/).filter(Boolean).reduce((a,b)=>a*60+(parseInt(b)||0),0)};
+  const l=[];for(const r of L.slice(1)){let id=idDe(r[cL]||"");if(!id)continue;
+    const deb=cD>=0?sec(r[cD]):0,fin=cF>=0?sec(r[cF]):0;
+    // Un passage d'une vidéo devient une idée à part : son identifiant porte son début
+    if(deb||fin)id+="@"+deb+"-"+fin;
+    if(cC>=0&&/^(oui|x|1)/i.test((r[cC]||"").trim()))continue;
+    let th=(r[cTh]||"").trim();if(!TH[th])th="Nouveautés";
+    l.push({id,t:(r[cT]||"").trim()||titres[id]||"Nouvelle idée",th,m:parseInt(r[cM])||15,n:(r[cN]||"").trim()||"Facile",mat:(r[cMat]||"").trim()||"Regarde la vidéo",deb,fin})}
+  return l.length?l:null}
+// Va chercher le vrai titre d'une vidéo ajoutée sans titre (YouTube le donne librement)
+async function completerTitres(){for(const v of V.filter(v=>v.t==="Nouvelle idée")){try{const r=await fetch("https://www.youtube.com/oembed?format=json&url="+encodeURIComponent("https://www.youtube.com/watch?v="+vid(v.id)));const j=await r.json();if(j.title){v.t=j.title;titres[v.id]=j.title}}catch(e){}}try{localStorage.setItem("gaby-titres",JSON.stringify(titres))}catch(e){}}
+// Les autres onglets du même tableau publié : on change seulement le numéro d'onglet (gid)
+const ONGLET=gid=>TABLEAU.replace(/gid=\d+/,"gid="+gid);
+const GID_FICHES=1875582370,GID_DEFIS=1009985908;
+const slug=t=>"f:"+t.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-");
+function fichesDe(txt){const L=csv(txt);if(L.length<2)return null;const h=L[0].map(x=>x.trim().toLowerCase()),col=n=>h.findIndex(x=>x.startsWith(n));
+  const cT=col("titre"),cTh=col("th"),cM=col("temps"),cMat=col("mat"),cA=col("astuce"),cC=col("cacher"),cE=h.map((x,i)=>x.startsWith("étape")||x.startsWith("etape")?i:-1).filter(i=>i>=0);
+  const l=[];for(const r of L.slice(1)){const t=(r[cT]||"").trim();if(!t)continue;if(cC>=0&&/^(oui|x|1|true)/i.test((r[cC]||"").trim()))continue;
+    const etapes=cE.map(i=>(r[i]||"").trim()).filter(Boolean);if(!etapes.length)continue;
+    let th=(r[cTh]||"").trim();if(!TH[th])th="Nouveautés";
+    l.push({id:slug(t),t,th,m:parseInt(r[cM])||15,mat:(r[cMat]||"").trim()||"Voir les étapes",tip:(r[cA]||"").trim()||"Prends ton temps, et amuse-toi !",s:etapes})}
+  return l.length?l:null}
+function defisDe(txt){const L=csv(txt);if(L.length<2)return null;const h=L[0].map(x=>x.trim().toLowerCase()),cC=h.findIndex(x=>x.startsWith("cacher"));
+  const l=L.slice(1).filter(r=>(r[0]||"").trim()&&!(cC>=0&&/^(oui|x|1|true)/i.test((r[cC]||"").trim()))).map(r=>r[0].trim());return l.length?l:null}
+// Lit un onglet (d'abord la copie gardée sur le téléphone, puis la version en ligne)
+async function onglet(cle,gid,lire,appliquer){let t=null;try{t=localStorage.getItem(cle)}catch(e){}
+  if(t){const l=lire(t);if(l)appliquer(l)}
+  if(!TABLEAU)return;try{const r=await fetch(ONGLET(gid),{cache:"no-store"});if(!r.ok)return;const t2=await r.text();const l=lire(t2);if(l){appliquer(l);try{localStorage.setItem(cle,t2)}catch(e){}}}catch(e){}}
+onglet("gaby-fiches",GID_FICHES,fichesDe,l=>{F=l;if(!$("#fiche").hidden)return;listeF()});
+onglet("gaby-defis",GID_DEFIS,defisDe,l=>{D=l;defi()});
+const GID_DESSINS=1862265863;
+onglet("gaby-dessins",GID_DESSINS,t=>{const L=csv(t);const o={};for(const r of L.slice(1)){const f=(r[0]||"").trim(),n=parseInt(r[1]),d=(r[2]||"").trim();if(f&&n>0&&d){(o[f]=o[f]||[])[n-1]=d}}return Object.keys(o).length?o:null},
+  o=>{for(const f in o){const base=(DESSINS[f]||[]).slice();o[f].forEach((d,i)=>{if(d)base[i]=d});DESSINS[f]=base}});
+(async()=>{let txt=null;try{txt=localStorage.getItem("gaby-tableau")}catch(e){}
+  if(txt){const l=depuisTableau(txt);if(l){V=l;tuiles();source="tableau Google";majVersion()}}
+  if(!TABLEAU)return;
+  try{const r=await fetch(TABLEAU,{cache:"no-store"});if(!r.ok)throw 0;const t=await r.text();const l=depuisTableau(t);
+    if(l){V=l;tuiles();source="tableau Google ✓";majVersion();try{localStorage.setItem("gaby-tableau",t)}catch(e){}completerTitres()}}catch(e){/* hors ligne : on garde la dernière liste */}})();
+if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+}
+</script>
+</body>
+</html>
