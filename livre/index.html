@@ -43,7 +43,7 @@ button *{pointer-events:none}
 <style>
 /* Onglets de couleur, comme des marque-pages collés sur la tranche du livre */
 #onglets{position:fixed;right:0;top:0;bottom:0;width:60px;display:flex;flex-direction:column;justify-content:center;gap:5px;z-index:6;padding:8px 0}
-#onglets button{height:clamp(30px,6vh,46px);border:0;border-radius:10px 0 0 10px;font-family:Fredoka;font-weight:600;font-size:11px;padding:0 4px 0 8px;text-align:left;color:#3b2414;box-shadow:-2px 2px 0 #0003;line-height:1.05;overflow:hidden}
+#onglets button{flex:0 1 46px;min-height:24px; /* les onglets rétrécissent un peu s'il en faut beaucoup */border:0;border-radius:10px 0 0 10px;font-family:Fredoka;font-weight:600;font-size:11px;padding:0 4px 0 8px;text-align:left;color:#3b2414;box-shadow:-2px 2px 0 #0003;line-height:1.05;overflow:hidden}
 #onglets .cpt{background:#2b1d14;color:#f6e8d8;border:2px solid #f6e8d8;border-right:0;border-radius:10px 0 0 10px;font-weight:800;font-size:12px;text-align:center;padding:5px 2px;white-space:nowrap}
 #onglets button.spec{background:#fffaf2;font-size:17px;text-align:center;padding:0}
 </style>
@@ -351,7 +351,9 @@ function ouvrir(pageVoulue){
 function charger(i){document.querySelectorAll("#livre .page").forEach((pg,k)=>{if(Math.abs(k-i)<=4)pg.querySelectorAll("img[data-src]").forEach(im=>{im.src=im.dataset.src;im.removeAttribute("data-src")})})}
 function onglets(){const N=$("#onglets");
   N.innerHTML=`<div id="compteur" class="cpt"></div><button class="spec" data-aller="2" aria-label="Sommaire">☰</button><button class="spec" data-hasard="1" aria-label="Une page au hasard">🎲</button>`+
-  Object.entries(ancres).filter(([n])=>n!=="Défi du jour").map(([n,i])=>`<button data-aller="${i}" style="background:${(TH[n]||[{"Fiches":"#fde2e2","Mes préférées":"#ffd6e5","Mon carnet":"#fff0b8"}[n]])[0]}">${esc(n)}</button>`).join("")}
+  Object.entries(ancres).filter(([n])=>n!=="Défi du jour").map(([n,i])=>`<button data-aller="${i}" style="background:${(TH[n]||[{"Fiches":"#fde2e2","Mes préférées":"#ffd6e5","Mon carnet":"#fff0b8"}[n]])[0]}">${esc(n)}</button>`).join("")+
+  // Le défi du jour : dernier onglet, en rouge comme sur la couverture
+  (ancres["Défi du jour"]!=null?`<button data-aller="${ancres["Défi du jour"]}" style="background:#e4573d;color:#fff">Défi du jour</button>`:"")}
 const aller=i=>{if(!livre)return;try{livre.flip(+i,"top")}catch(e){livre.turnToPage(+i)}charger(+i)};
 $("#prec").addEventListener("click",()=>livre&&livre.flipPrev());
 $("#suiv").addEventListener("click",()=>livre&&livre.flipNext());
