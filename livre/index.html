@@ -52,7 +52,12 @@ button *{pointer-events:none}
 <style>
 /* ----- Les pages ----- */
 .page{background:var(--page);overflow:hidden}
-.pg{position:absolute;inset:0;padding:5.5% 7% 8%;display:flex;flex-direction:column}
+.page{--fh:calc(var(--pw,500px) * .0667)}
+.pg{position:absolute;inset:0;padding:calc(var(--fh) + 4.5%) 7% 8%;display:flex;flex-direction:column}
+.frise{position:absolute;left:0;right:0;top:0;height:var(--fh);z-index:2;line-height:0}
+.frise svg{width:100%;height:100%;display:block}
+.frise.bas{top:auto;bottom:0}
+.blanc .pg{padding:0}.blanc .deco{width:100%;height:100%;display:block}.blanc .num{display:none}
 .page.--left .pg{box-shadow:inset -18px 0 26px -18px #0003}.page.--right .pg{box-shadow:inset 18px 0 26px -18px #0003}
 .num{position:absolute;bottom:3%;left:0;right:0;text-align:center;font-size:12px;color:var(--soft);font-weight:800}
 .rub{font-family:Fredoka;font-weight:600;font-size:13px;color:var(--soft);display:flex;align-items:center;gap:6px;margin-bottom:8px}
@@ -70,20 +75,21 @@ button *{pointer-events:none}
 .couv .pg{padding:0}.couv .illu{position:absolute;inset:0;width:100%;height:100%;max-width:none}
 .etiq .tres{display:inline-block;background:var(--rouge);color:#fff;padding:2px 12px 4px;border-radius:8px;transform:rotate(-4deg);margin:0 4px;font-size:1.15em;box-shadow:0 3px 0 #8f1515}
 .couv .sous{position:relative;font-family:Fredoka;font-weight:600;color:#3b2414;background:#fffaf2d9;padding:4px 14px;border-radius:999px;font-size:clamp(13px,2.2vh,17px)}
-/* Page de garde : rayures colorées, étiquette au nom de Gaby, mode d'emploi en gommettes */
-.garde{background:repeating-linear-gradient(135deg,#ffd6e5 0 28px,#fff0b8 28px 56px,#d4ecff 56px 84px,#d8f0d2 84px 112px,#ffd9cc 112px 140px)}
-.garde .pg{justify-content:center;gap:12px;padding:6% 8%}
-.garde .carte{background:#fffaf2;border-radius:18px;padding:22px 22px 18px;box-shadow:0 6px 0 #0000001f;position:relative}
-.garde .carte::before{content:"";position:absolute;top:-12px;left:50%;width:90px;height:24px;background:var(--tape);transform:translateX(-50%) rotate(-3deg)}
-.garde h2{font-size:clamp(17px,2.8vh,22px);color:var(--soft);text-align:center}
-.garde .nom{font-family:Fredoka;font-weight:700;font-size:clamp(46px,10vh,84px);text-align:center;line-height:1;margin:4px 0 14px;background:linear-gradient(90deg,#d92d2d,#f08c00,#2f9e44,#1c7ed6,#ae3ec9);-webkit-background-clip:text;background-clip:text;color:transparent}
-.garde ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
-.garde li{display:flex;gap:10px;align-items:center;font-size:clamp(13px,2.1vh,16px)}
-.garde li b.g{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:15px}
+/* Page de garde, dans le style de la couverture : crème, formes géométriques, titre net */
+.garde{background:#f6f0e4}
+.garde .pg{justify-content:space-between;padding-top:calc(var(--fh) + 7%)}
+.garde .geo{width:38%;aspect-ratio:1;align-self:flex-end;margin-top:4%}
+.garde .geo svg{width:100%;height:100%;display:block}
+.garde h2{font-family:Outfit,Nunito,sans-serif;font-weight:500;font-size:clamp(18px,3vh,24px);color:#1f2a44;margin:0}
+.garde .nom{font-family:Outfit,Nunito,sans-serif;font-weight:800;font-size:clamp(54px,12vh,104px);line-height:.95;color:#1f2a44;margin:2px 0 0}
+.garde .nom i{color:#f2b134;font-style:normal}
+.garde ul{list-style:none;margin:0;padding:0;display:grid;gap:clamp(8px,1.6vh,14px)}
+.garde li{display:flex;gap:12px;align-items:center;font-size:clamp(14px,2.3vh,18px);color:#1f2a44}
+.garde li svg{flex:none;width:26px;height:26px}
 /* Page de chapitre */
 .chap .pg{justify-content:center;align-items:center;text-align:center;gap:10px}
-.chap svg{width:34%;max-width:150px}
-.chap h2{font-size:clamp(30px,6vh,52px)}
+.chap .pg svg{width:34%;max-width:150px}
+.chap h2{font-family:Outfit,Nunito,sans-serif;font-weight:800;color:#1f2a44;font-size:clamp(34px,7vh,60px)}
 .chap p{margin:0;font-weight:800;color:#3b2414b3}
 /* Page d'activité */
 .vis{position:relative;width:100%;aspect-ratio:16/9;border:0;padding:0;border-radius:6px;overflow:hidden;background:#efe3d3 center/cover no-repeat;box-shadow:0 3px 0 #0002;flex:none;transform:rotate(-.6deg)}
@@ -91,14 +97,21 @@ button *{pointer-events:none}
 .vis img{position:absolute;left:0;top:50%;width:100%;height:auto;transform:translateY(-50%)}
 .vis .lire{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:#d92d2de6;color:#fff;display:grid;place-items:center;font-size:24px;box-shadow:0 4px 14px #0005}
 .vis::after{content:"";position:absolute;top:-6px;left:50%;width:64px;height:16px;background:var(--tape);transform:translateX(-50%) rotate(3deg)}
-.act h3{font-size:clamp(18px,3.4vh,26px);margin:12px 0 4px}
-.desc{margin:0 0 8px;font-size:clamp(14px,2.2vh,17px)}
+/* Pages d'activité : l'image, le texte et les boutons se répartissent la hauteur de la page */
+.act .pg{justify-content:space-between;gap:2.2%}
+.act .rub{margin:0}
+.act .txt{display:flex;flex-direction:column;gap:clamp(6px,1.4vh,12px)}
+.act h3{font-size:clamp(21px,4.2vh,34px);margin:0;line-height:1.08}
+.act .bas{margin-top:0}
+.act .sch.grand{flex:1 1 auto;min-height:0;width:100%;object-fit:contain;background:#fff;border-radius:8px;border:2px solid #e6d3bd}
+.astuce{background:#fff0b8;border-radius:12px;padding:10px 14px;margin:0;font-size:clamp(14px,2.3vh,17px)}
+.desc{margin:0;font-size:clamp(16px,2.8vh,21px);line-height:1.35}
 .puces{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
-.puces span{background:#f1e4d4;border-radius:999px;padding:2px 9px;font-size:12.5px;font-weight:800;white-space:nowrap}
-.mat{font-size:13.5px;margin:0;color:#3b2414d9}
+.puces span{background:#f1e4d4;border-radius:999px;padding:3px 11px;font-size:clamp(12.5px,2vh,15px);font-weight:800;white-space:nowrap}
+.mat{font-size:clamp(14px,2.3vh,17px);margin:0;color:#3b2414d9;border-left:4px solid var(--rouge);padding:2px 0 2px 10px}
 .mat b{color:var(--ink)}
 .bas{margin-top:auto;display:flex;gap:6px;flex-wrap:wrap}
-.b{min-height:40px;padding:6px 12px;border-radius:12px;border:2px solid var(--ink);background:transparent;font-weight:800;font-size:14px}
+.b{min-height:clamp(40px,6vh,50px);padding:6px 14px;border-radius:12px;border:2px solid var(--ink);background:transparent;font-weight:800;font-size:14px}
 .b.on{border-color:var(--rouge);color:var(--rouge)}
 .b.fait{background:#11877f;border-color:#11877f;color:#fff}
 .b.r{background:var(--rouge);border-color:var(--rouge);color:#fff}
@@ -112,17 +125,15 @@ button *{pointer-events:none}
 
 <style>
 /* Sommaire, fiches, défi, carnet */
-.som h2{font-size:clamp(26px,5vh,40px);margin-bottom:14px}
+.som h2{font-family:Outfit,Nunito,sans-serif;font-weight:800;color:#1f2a44;font-size:clamp(28px,5.4vh,44px);margin-bottom:14px}
 .som ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:4px}
 .som li button{width:100%;display:flex;align-items:center;gap:10px;border:0;background:transparent;padding:6px 4px;border-bottom:2px dotted #3b241433;text-align:left;font-weight:800;font-size:clamp(14px,2.4vh,18px)}
 .som li button i{width:18px;height:18px;border-radius:5px;flex:none}
 .som li button em{margin-left:auto;font-style:normal;color:var(--soft)}
-.garde .pg{justify-content:center;gap:14px}
-.garde h2{font-size:clamp(24px,4.5vh,36px)}
-.garde ul{margin:0;padding-left:20px}.garde li{margin:6px 0}
-.etape{display:flex;flex-direction:column;gap:6px;flex:1}
-.etape .sch{width:100%;max-height:34%;aspect-ratio:24/17;object-fit:contain;background:#fff;border-radius:8px;border:2px solid #e6d3bd}
-.etape p{margin:0 0 6px;font-size:clamp(13px,2.1vh,16px)}
+.fiche:not(.act) .pg{gap:3%}
+.etape{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}
+.etape .sch{width:100%;flex:1 1 auto;min-height:0;object-fit:contain;background:#fff;border-radius:8px;border:2px solid #e6d3bd}
+.etape p{margin:0;font-size:clamp(14px,2.5vh,19px);line-height:1.35}
 .etape .n{font-family:Fredoka;font-weight:700;color:var(--rouge);font-size:22px;margin-right:6px}
 .defi .pg{justify-content:center;text-align:center;gap:16px}
 .defi .texte{font-family:Fredoka;font-weight:600;font-size:clamp(22px,4.4vh,34px);line-height:1.15}
@@ -235,43 +246,62 @@ function pageActivite(v,ch){
   return {cle:v.id,cls:"act"+(non?" nonmerci":""),html:`<div class="rub"><i style="background:${TH[v.th][0]}"></i>${esc(ch)}</div>
   ${ok?'<div class="tampon ok">Fait !</div>':vu?'<div class="tampon vu">Déjà vue</div>':""}
   <button class="vis" data-voir="${esc(v.id)}" aria-label="Regarder la vidéo : ${esc(v.t)}"><img data-src="${img(v.id)}" alt=""><span class="lire">▶</span></button>
-  <h3>${esc(v.t)}</h3>${v.desc?`<p class="desc">${esc(v.desc)}</p>`:""}
+  <div class="txt"><h3>${esc(v.t)}</h3>${v.desc?`<p class="desc">${esc(v.desc)}</p>`:""}
   <div class="puces"><span>⏱ ${v.m>=60?Math.floor(v.m/60)+" h"+(v.m%60?" "+v.m%60:""):v.m+" min"}</span><span>${esc(v.n)}</span>${v.langue?`<span>${esc(v.langue)}</span>`:""}</div>
-  ${v.mat?`<p class="mat"><b>Il te faut :</b> ${esc(v.mat)}</p>`:""}
+  ${v.mat?`<p class="mat"><b>Il te faut :</b> ${esc(v.mat)}</p>`:""}</div>
   <div class="bas"><button class="b${aime?" on":""}" data-aime="${esc(v.id)}">${aime?"♥ J'aime":"♡ J'aime"}</button><button class="b${ok?" fait":""}" data-fini="${esc(v.id)}">${ok?"✓ Fait !":"J'ai fini !"}</button><button class="b" data-non="${esc(v.id)}" aria-label="Je n'aime pas">👎</button></div>
   ${non?`<div class="adieu">Tu n'aimes pas cette page : elle partira la prochaine fois que tu ouvriras le livre.<br><button class="b" data-remet="${esc(v.id)}" style="margin-top:8px">Garder la page</button></div>`:""}`}}
+// ===== Frises géométriques (même famille que la couverture) =====
+const COUL={N:"#1f2a44",R:"#e4573d",M:"#f2b134",T:"#2a9d8f",P:"#f4a7b9",C:"#f6f0e4"};
+// Pour chaque thème : trois couleurs et un décalage, pour que chaque chapitre ait sa propre frise
+const PAL={"Carton":["M","R","N",0],"Récup":["T","M","N",1],"Expériences":["T","P","N",2],"Cartes":["R","P","M",3],"Boîtes":["T","R","M",4],"Carnets":["M","P","T",5],"Petits objets":["R","M","T",1],"Jouets":["P","R","N",3],"Marque-pages":["P","T","M",0],"Noël":["R","T","M",2],"Origami":["N","M","P",4],"Nouveautés":["R","M","P",5],"Mes préférées":["P","R","N",2],"Mon carnet":["M","N","T",4],"Défi du jour":["R","N","M",1],"_garde":["N","R","M",0],"_":["N","T","R",3]};
+function tuileGeo(k,fond,c){ // une tuile 20 x 20 : fond + une forme
+  const f=[`<circle cx="10" cy="10" r="6.5" fill="${c}"/>`,`<path d="M3 0A7 7 0 0 0 17 0Z" fill="${c}"/>`,`<path d="M0 20L10 2L20 20Z" fill="${c}"/>`,`<path d="M0 20L0 0A20 20 0 0 1 20 20Z" fill="${c}"/>`,`<path d="M20 0L20 20L0 20Z" fill="${c}"/>`,`<circle cx="10" cy="10" r="5" fill="none" stroke="${c}" stroke-width="3.5"/>`,`<path d="M3 20A7 7 0 0 1 17 20Z" fill="${c}"/>`,`<rect x="4" y="3" width="3" height="14" fill="${c}"/><rect x="9" y="3" width="3" height="14" fill="${c}"/><rect x="14" y="3" width="3" height="14" fill="${c}"/>`][k%8];
+  return `<rect width="20" height="20" fill="${fond}"/>${f}`}
+const _frises={};
+function frise(th){if(_frises[th])return _frises[th];const p=PAL[th]||PAL._,cols=[COUL[p[0]],COUL[p[1]],COUL[p[2]],COUL.C];let o="";
+  for(let i=0;i<15;i++){const fond=cols[(i+p[3])%4],c=cols[(i+p[3]+1+(i%2))%4];o+=`<g transform="translate(${i*20} 0)">${tuileGeo(i*3+p[3],fond,c===fond?COUL.C:c)}</g>`}
+  return _frises[th]=`<svg viewBox="0 0 300 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${o}</svg>`}
+// Petite mosaïque 4 x 4 pour la page de garde, et pastilles géométriques du mode d'emploi
+const MOSAIQUE=(()=>{const c=["N","R","M","T","P","C"].map(k=>COUL[k]);let o="";for(let i=0;i<16;i++){const x=i%4*20,y=Math.floor(i/4)*20,f=c[(i*5+1)%6];let k=c[(i*7+3)%6];if(k===f)k=f===COUL.N?COUL.M:COUL.N;o+=`<g transform="translate(${x} ${y})">${tuileGeo(i*5,f,k)}</g>`}return `<svg viewBox="0 0 80 80">${o}</svg>`})();
+function deco(th){const p=PAL[th]||PAL._,c=[COUL[p[0]],COUL[p[1]],COUL[p[2]],COUL.C];let o="";
+  for(let i=0;i<20;i++){const x=i%4*20,y=Math.floor(i/4)*20,f=c[(i*3+p[3])%4],k=c[(i*5+p[3]+1)%4];o+=`<g transform="translate(${x} ${y})">${tuileGeo(i*7+p[3],f,k===f?COUL.C:k)}</g>`}
+  return `<svg class="deco" viewBox="0 0 80 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${o}</svg>`}
+const PUCE={c:k=>`<svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="${k}"/></svg>`,t:k=>`<svg viewBox="0 0 26 26"><path d="M2 24L13 3L24 24Z" fill="${k}"/></svg>`,d:k=>`<svg viewBox="0 0 26 26"><path d="M2 24A11 11 0 0 1 24 24Z" fill="${k}"/><rect x="2" y="4" width="22" height="8" fill="${k}" opacity=".5"/></svg>`,q:k=>`<svg viewBox="0 0 26 26"><path d="M2 24L2 2A22 22 0 0 1 24 24Z" fill="${k}"/></svg>`};
 function construire(){
-  const P=[],ancres={};
-  const ajoute=(p)=>{P.push(p);return P.length-1};
+  const P=[],ancres={};let thc="_";
+  const ajoute=(p)=>{if(!p.th)p.th=thc;if(p.cls==="blanc"){p.html=deco(p.th);p.dur=false;p.sansFrise=true}P.push(p);return P.length-1};
   // Couverture
-  ajoute({cls:"couv",dur:true,html:`<svg class="illu" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 500" preserveAspectRatio="xMidYMid slice" font-family="Outfit,Nunito,sans-serif"><rect width="360" height="500" fill="#f6f0e4"/><g transform="translate(0 0)"><rect width="90" height="75" fill="#1f2a44"/><circle cx="45.0" cy="37.5" r="28" fill="#f2b134"/></g><g transform="translate(90 0)"><rect width="90" height="75" fill="#f6f0e4"/><path d="M0 75 L75 75 A75 75 0 0 0 0 0 Z" fill="#e4573d"/></g><g transform="translate(180 0)"><rect width="90" height="75" fill="#f4a7b9"/><path d="M0 75 L45.0 0 L90 75 Z" fill="#2a9d8f"/></g><g transform="translate(270 0)"><rect width="90" height="75" fill="#f2b134"/><path d="M8.0 0 A37 37 0 0 0 82.0 0 Z" fill="#1f2a44"/></g><g transform="translate(0 75)"><rect width="90" height="75" fill="#2a9d8f"/><path d="M90 0.5 A37 37 0 0 0 90 74.5 Z" fill="#f4a7b9"/></g><g transform="translate(90 75)"><rect width="90" height="75" fill="#1f2a44"/><circle cx="45.0" cy="37.5" r="13" fill="#e4573d"/></g><g transform="translate(180 75)"><rect width="90" height="75" fill="#f6f0e4"/><path d="M0 0 L75 0 A75 75 0 0 1 0 75 Z" fill="#f2b134"/></g><g transform="translate(270 75)"><rect width="90" height="75" fill="#f6f0e4"/><path d="M90 0 L90 75 L0 75 Z" fill="#e4573d"/></g><g transform="translate(0 150)"><rect width="90" height="75" fill="#f6f0e4"/><rect x="12" y="10" width="12" height="55" fill="#1f2a44"/><rect x="36" y="10" width="12" height="55" fill="#1f2a44"/><rect x="60" y="10" width="12" height="55" fill="#1f2a44"/></g><g transform="translate(90 150)"><rect width="90" height="75" fill="#e4573d"/><path d="M0 75 L45.0 0 L90 75 Z" fill="#f2b134"/></g><g transform="translate(180 150)"><rect width="90" height="75" fill="#1f2a44"/><circle cx="45.0" cy="37.5" r="22" fill="none" stroke="#f6f0e4" stroke-width="10"/></g><g transform="translate(270 150)"><rect width="90" height="75" fill="#f4a7b9"/><path d="M90 0 L15 0 A75 75 0 0 0 90 75 Z" fill="#2a9d8f"/></g><g transform="translate(0 225)"><rect width="90" height="75" fill="#f2b134"/><path d="M8.0 75 A37 37 0 0 1 82.0 75 Z" fill="#e4573d"/></g><g transform="translate(90 225)"><rect width="90" height="75" fill="#f6f0e4"/><path d="M0 0.5 A37 37 0 0 1 0 74.5 Z" fill="#2a9d8f"/></g><g transform="translate(180 225)"><rect width="90" height="75" fill="#2a9d8f"/><path d="M90 0 L90 75 L0 75 Z" fill="#1f2a44"/></g><g transform="translate(270 225)"><rect width="90" height="75" fill="#1f2a44"/><circle cx="45.0" cy="37.5" r="24" fill="#f4a7b9"/></g><rect x="28" y="326" width="36" height="5" fill="#e4573d"/><text x="28" y="364" font-size="23" font-weight="500" fill="#1f2a44" textLength="232" lengthAdjust="spacingAndGlyphs">Le <tspan fill="#e4573d" font-weight="800">très</tspan> grand livre</text><text x="28" y="394" font-size="23" font-weight="500" fill="#1f2a44" textLength="184" lengthAdjust="spacingAndGlyphs">des activités de</text><text x="25" y="470" font-size="84" font-weight="800" fill="#1f2a44" textLength="202" lengthAdjust="spacingAndGlyphs">Gaby</text><circle cx="242" cy="462" r="8" fill="#f2b134"/><circle cx="316" cy="452" r="20" fill="#2a9d8f"/><path d="M296 452 A20 20 0 0 1 336 452 Z" fill="#f4a7b9"/></svg>`});
+  ajoute({cls:"couv",dur:true,html:`<svg class="illu" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 500" preserveAspectRatio="xMidYMid slice" font-family="Outfit,Nunito,sans-serif"><rect width="360" height="500" fill="#f6f0e4"/><g transform="translate(0 0)"><rect width="90" height="75" fill="#1f2a44"/><circle cx="45.0" cy="37.5" r="28" fill="#f2b134"/></g><g transform="translate(90 0)"><rect width="90" height="75" fill="#f6f0e4"/><path d="M0 75 L75 75 A75 75 0 0 0 0 0 Z" fill="#e4573d"/></g><g transform="translate(180 0)"><rect width="90" height="75" fill="#f4a7b9"/><path d="M0 75 L45.0 0 L90 75 Z" fill="#2a9d8f"/></g><g transform="translate(270 0)"><rect width="90" height="75" fill="#f2b134"/><path d="M8.0 0 A37 37 0 0 0 82.0 0 Z" fill="#1f2a44"/></g><g transform="translate(0 75)"><rect width="90" height="75" fill="#2a9d8f"/><path d="M90 0.5 A37 37 0 0 0 90 74.5 Z" fill="#f4a7b9"/></g><g transform="translate(90 75)"><rect width="90" height="75" fill="#1f2a44"/><circle cx="45.0" cy="37.5" r="13" fill="#e4573d"/></g><g transform="translate(180 75)"><rect width="90" height="75" fill="#f6f0e4"/><path d="M0 0 L75 0 A75 75 0 0 1 0 75 Z" fill="#f2b134"/></g><g transform="translate(270 75)"><rect width="90" height="75" fill="#f6f0e4"/><path d="M90 0 L90 75 L0 75 Z" fill="#e4573d"/></g><g transform="translate(0 150)"><rect width="90" height="75" fill="#f6f0e4"/><rect x="12" y="10" width="12" height="55" fill="#1f2a44"/><rect x="36" y="10" width="12" height="55" fill="#1f2a44"/><rect x="60" y="10" width="12" height="55" fill="#1f2a44"/></g><g transform="translate(90 150)"><rect width="90" height="75" fill="#e4573d"/><path d="M0 75 L45.0 0 L90 75 Z" fill="#f2b134"/></g><g transform="translate(180 150)"><rect width="90" height="75" fill="#1f2a44"/><circle cx="45.0" cy="37.5" r="22" fill="none" stroke="#f6f0e4" stroke-width="10"/></g><g transform="translate(270 150)"><rect width="90" height="75" fill="#f4a7b9"/><path d="M90 0 L15 0 A75 75 0 0 0 90 75 Z" fill="#2a9d8f"/></g><g transform="translate(0 225)"><rect width="90" height="75" fill="#f2b134"/><path d="M8.0 75 A37 37 0 0 1 82.0 75 Z" fill="#e4573d"/></g><g transform="translate(90 225)"><rect width="90" height="75" fill="#f6f0e4"/><path d="M0 0.5 A37 37 0 0 1 0 74.5 Z" fill="#2a9d8f"/></g><g transform="translate(180 225)"><rect width="90" height="75" fill="#2a9d8f"/><path d="M90 0 L90 75 L0 75 Z" fill="#1f2a44"/></g><g transform="translate(270 225)"><rect width="90" height="75" fill="#1f2a44"/><circle cx="45.0" cy="37.5" r="24" fill="#f4a7b9"/></g><rect x="28" y="326" width="36" height="5" fill="#e4573d"/><text x="28" y="364" font-size="23" font-weight="500" fill="#1f2a44" textLength="232" lengthAdjust="spacingAndGlyphs">Le <tspan fill="#e4573d" font-weight="800">TRÈS</tspan> grand livre</text><text x="28" y="394" font-size="23" font-weight="500" fill="#1f2a44" textLength="184" lengthAdjust="spacingAndGlyphs">des activités de</text><text x="25" y="470" font-size="84" font-weight="800" fill="#1f2a44" textLength="202" lengthAdjust="spacingAndGlyphs">Gaby</text><circle cx="242" cy="462" r="8" fill="#f2b134"/><circle cx="316" cy="452" r="20" fill="#2a9d8f"/><path d="M296 452 A20 20 0 0 1 336 452 Z" fill="#f4a7b9"/></svg>`});
   // Page de garde
-  ajoute({cls:"garde",html:`<div class="carte"><h2>Ce livre appartient à</h2><p class="nom">Gaby</p><ul>
-  <li><b class="g" style="background:#1c7ed6">↻</b><span><b>Tourne les pages</b> avec ton doigt, comme un vrai livre.</span></li>
-  <li><b class="g" style="background:#d92d2d">▶</b><span><b>Touche l'image</b> pour voir la vidéo${LIMITE?` (${LIMITE} vidéos par jour)`:""}.</span></li>
-  <li><b class="g" style="background:#e64980">♥</b><span><b>J'aime</b> : la page va aussi dans « Mes préférées ».</span></li>
-  <li><b class="g" style="background:#2f9e44">✓</b><span><b>J'ai fini !</b> : prends une photo pour ton carnet.</span></li>
-  <li><b class="g" style="background:#868e96">✕</b><span><b>👎</b> : la page s'en va.</span></li>
-  <li><b class="g" style="background:#f08c00">☰</b><span>Les <b>onglets de couleur</b> t'emmènent à un chapitre.</span></li></ul></div>`});
+  ajoute({cls:"garde",th:"_garde",html:`<div><h2>Ce livre appartient à</h2><p class="nom">Gaby<i>.</i></p></div>
+  <ul>
+  <li>${PUCE.c("#2a9d8f")}<span><b>Tourne les pages</b> avec ton doigt, comme un vrai livre.</span></li>
+  <li>${PUCE.t("#e4573d")}<span><b>Touche l'image</b> pour voir la vidéo${LIMITE?` (${LIMITE} vidéos par jour)`:""}.</span></li>
+  <li>${PUCE.d("#f4a7b9")}<span><b>♡ J'aime</b> : la page va aussi dans « Mes préférées ».</span></li>
+  <li>${PUCE.q("#f2b134")}<span><b>J'ai fini !</b> : prends une photo pour ton carnet.</span></li>
+  <li>${PUCE.c("#1f2a44")}<span><b>👎</b> : la page s'en va.</span></li>
+  <li>${PUCE.t("#2a9d8f")}<span>Les <b>onglets de couleur</b> t'emmènent à un chapitre.</span></li></ul>
+  <div class="geo">${MOSAIQUE}</div>`});
   // Sommaire (rempli plus bas, une fois les numéros de pages connus)
   const iSom=ajoute({cls:"som",html:""});
   // Défi du jour
-  ancres["Défi du jour"]=ajoute(pageDefi());
+  thc="Défi du jour";ancres["Défi du jour"]=ajoute(pageDefi());
   // Chapitres : les vidéos du thème, puis ses fiches pas à pas
   const sel=V.filter(v=>!ecartesAuDepart.has(v.id));
   for(const ch of CHAPITRES){const l=sel.filter(v=>v.th===ch).sort((a,b)=>a.m-b.m),lf=F.filter(f=>f.th===ch);if(!l.length&&!lf.length)continue;
-    if(P.length%2===1)ajoute({cls:"blanc",html:""}); // un chapitre commence toujours sur une page de droite
+    thc=ch;if(P.length%2===1)ajoute({cls:"blanc",html:""}); // un chapitre commence toujours sur une page de droite
     const n=l.length+lf.length;
     ancres[ch]=ajoute({cls:"chap",fond:TH[ch][0],html:`${ICO(ch)}<h2>${esc(ch)}</h2><p>${n} activité${n>1?"s":""}</p>`});
     l.forEach(v=>ajoute(pageActivite(v,ch)));
     lf.forEach(f=>pagesFiche(f,ch).forEach(ajoute))}
   // Mes préférées
-  if(P.length%2===1)ajoute({cls:"blanc",html:""});
+  thc="Mes préférées";if(P.length%2===1)ajoute({cls:"blanc",html:""});
   const pref=V.filter(v=>aimes.includes(v.id));
   ancres["Mes préférées"]=ajoute({cls:"chap",fond:"#ffd6e5",html:`<svg viewBox="0 0 64 64"><path d="M32 54S8 40 8 24a12 12 0 0 1 24-4 12 12 0 0 1 24 4c0 16-24 30-24 30z" fill="#d92d2d"/></svg><h2>Mes préférées</h2><p>${pref.length?pref.length+" page"+(pref.length>1?"s":""):"Touche ♡ J'aime sur une page pour la retrouver ici"}</p>`});
-  pref.forEach(v=>ajoute({...pageActivite(v,"Mes préférées"),cle:"p:"+v.id}));
+  pref.forEach(v=>ajoute({...pageActivite(v,"Mes préférées"),th:"Mes préférées",cle:"p:"+v.id}));
   // Carnet de créations (6 créations par page)
-  if(P.length%2===1)ajoute({cls:"blanc",html:""});
+  thc="Mon carnet";if(P.length%2===1)ajoute({cls:"blanc",html:""});
   const crea=faits.slice().sort((a,b)=>((carnet[b]||{}).d||0)-((carnet[a]||{}).d||0));
   ancres["Mon carnet"]=ajoute({cls:"chap",fond:"#fff0b8",html:`<svg viewBox="0 0 64 64" fill="none" stroke="#3b2414" stroke-width="3.5" stroke-linejoin="round"><path d="M10 20h12l4-6h12l4 6h12v30H10z"/><circle cx="32" cy="34" r="9"/></svg><h2>Mon carnet de créations</h2><p>${crea.length?crea.length+" création"+(crea.length>1?"s":""):"Tes créations terminées s'afficheront ici"}</p>`});
   for(let i=0;i<crea.length;i+=6)ajoute({cls:"carnet",html:`<div class="rub">Mon carnet de créations</div><div class="mosa">${crea.slice(i,i+6).map(id=>`<div data-crea="${esc(id)}"><button class="ph" data-photo="${esc(id)}" aria-label="Ajouter une photo">📷</button><h4>${esc(titreDe(id))}</h4></div>`).join("")}</div>`});
@@ -283,10 +313,10 @@ function construire(){
   P[iSom].html=`<h2>Sommaire</h2><ul>${lignes}</ul>`;
   return {P,ancres}}
 function pagesFiche(f,ch){const ok=faits.includes(f.id),fin=sch(f.t,f.s.length-1);
-  const P=[{cle:f.id,cls:"fiche",html:`<div class="rub"><i style="background:${(TH[f.th]||TH.Nouveautés)[0]}"></i>${esc(ch)} · fiche pas à pas</div>
-    ${ok?'<div class="tampon ok">Fait !</div>':""}${fin?fin.replace('class="sch"','class="sch" style="max-height:38%"'):""}
-    <h3 style="font-size:clamp(20px,3.6vh,28px);margin:10px 0 6px">${esc(f.t)}</h3><div class="puces"><span>⏱ ${f.m} min</span><span>${f.s.length} étapes</span><span>sans vidéo</span></div>
-    ${f.mat?`<p class="mat"><b>Il te faut :</b> ${esc(f.mat)}</p>`:""}${f.tip?`<p style="background:#fff0b8;border-radius:10px;padding:8px 12px;margin:10px 0 0;font-size:14px">💡 ${esc(f.tip)}</p>`:""}
+  const P=[{cle:f.id,cls:"fiche act",html:`<div class="rub"><i style="background:${(TH[f.th]||TH.Nouveautés)[0]}"></i>${esc(ch)} · fiche pas à pas</div>
+    ${ok?'<div class="tampon ok">Fait !</div>':""}${fin?fin.replace('class="sch"','class="sch grand"'):""}
+    <div class="txt"><h3>${esc(f.t)}</h3><div class="puces"><span>⏱ ${f.m} min</span><span>${f.s.length} étapes</span><span>sans vidéo</span></div>
+    ${f.mat?`<p class="mat"><b>Il te faut :</b> ${esc(f.mat)}</p>`:""}${f.tip?`<p class="astuce">💡 ${esc(f.tip)}</p>`:""}</div>
     <div class="bas"><button class="b${ok?" fait":""}" data-fini="${esc(f.id)}">${ok?"✓ Fait !":"J'ai fini !"}</button></div>`}];
   for(let i=0;i<f.s.length;i+=2)P.push({cls:"fiche",html:`<div class="rub">${esc(f.t)}</div>`+[i,i+1].filter(k=>k<f.s.length).map(k=>`<div class="etape">${sch(f.t,k)}<p><span class="n">${k+1}</span>${esc(f.s[k])}</p></div>`).join("")});
   return P}
@@ -304,8 +334,8 @@ function ouvrir(pageVoulue){
   const {P,ancres:A}=construire();ancres=A;cles=P.map(p=>p.cle||"");
   const el=$("#livre");if(livre){try{livre.destroy()}catch(e){}}
   el.innerHTML="";const z=document.createElement("div");el.appendChild(z);
-  z.innerHTML=P.map((p,i)=>`<div class="page ${p.cls||""}" ${p.dur?'data-density="hard"':""} ${p.fond?`style="background:${p.fond}"`:""}><div class="pg">${p.html}</div>${i>0&&i<P.length-1?`<div class="num">${i+1}</div>`:""}</div>`).join("");
-  const d=dimensions();el.style.width=(d.paysage?d.w*2:d.w)+"px";el.style.height=d.h+"px";
+  z.innerHTML=P.map((p,i)=>`<div class="page ${p.cls||""}" ${p.dur?'data-density="hard"':""} >${p.dur||p.sansFrise?"":`<div class="frise">${frise(p.th)}</div>`}${p.cls==="chap"?`<div class="frise bas">${frise(p.th)}</div>`:""}<div class="pg"${p.fond?` style="background:${p.fond}"`:""}>${p.html}</div>${i>0&&i<P.length-1?`<div class="num">${i+1}</div>`:""}</div>`).join("");
+  const d=dimensions();el.style.setProperty("--pw",d.w+"px");el.style.width=(d.paysage?d.w*2:d.w)+"px";el.style.height=d.h+"px";
   livre=new St.PageFlip(z,{width:d.w,height:d.h,size:"fixed",showCover:true,usePortrait:!d.paysage,maxShadowOpacity:.45,flippingTime:650,mobileScrollSupport:false,clickEventForward:true,swipeDistance:20,showPageCorners:true});
   livre.loadFromHTML(z.querySelectorAll(".page"));
   const p=Math.min(Math.max(0,pageVoulue||0),P.length-1);if(p)livre.turnToPage(p);
