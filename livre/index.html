@@ -99,7 +99,8 @@ button *{pointer-events:none}
 .vis::after{content:"";position:absolute;top:-6px;left:50%;width:64px;height:16px;background:var(--tape);transform:translateX(-50%) rotate(3deg)}
 /* Pages d'activité : l'image, le texte et les boutons se répartissent la hauteur de la page */
 .act .pg{justify-content:space-between;gap:2.2%}
-.act .rub{margin:0}
+.act .rub{margin:0;font-family:Outfit,Fredoka;font-weight:800;font-size:clamp(17px,3vh,24px);color:var(--encre,#1f2a44);text-transform:uppercase;letter-spacing:.06em;gap:10px}
+.act .rub i{width:.8em;height:.8em;border-radius:4px}
 .act .txt{display:flex;flex-direction:column;gap:clamp(6px,1.4vh,12px)}
 .act h3{font-size:clamp(21px,4.2vh,34px);margin:0;line-height:1.08}
 .act .bas{margin-top:0}
