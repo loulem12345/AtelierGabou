@@ -128,8 +128,8 @@ button *{pointer-events:none}
 /* Sommaire, fiches, défi, carnet */
 .som h2{font-family:Outfit,Nunito,sans-serif;font-weight:800;color:#1f2a44;font-size:clamp(28px,5.4vh,44px);margin-bottom:14px}
 .som ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:4px}
-.som li button{width:100%;display:flex;align-items:center;gap:10px;border:0;background:transparent;padding:6px 4px;border-bottom:2px dotted #3b241433;text-align:left;font-weight:800;font-size:clamp(14px,2.4vh,18px)}
-.som li button i{width:18px;height:18px;border-radius:5px;flex:none}
+.som li button{width:100%;display:flex;align-items:center;gap:10px;border:0;background:transparent;padding:4px 4px;border-bottom:2px dotted #3b241433;text-align:left;font-weight:800;font-size:clamp(14px,2.4vh,18px)}
+.som li button svg{width:clamp(20px,3.4vh,28px);height:clamp(20px,3.4vh,28px);border-radius:4px;flex:none} /* petite tuile géométrique du thème */
 .som li button em{margin-left:auto;font-style:normal;color:var(--soft)}
 .fiche:not(.act) .pg{gap:3%}
 .etape{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}
@@ -256,6 +256,9 @@ function pageActivite(v,ch){
 const COUL={N:"#1f2a44",R:"#e4573d",M:"#f2b134",T:"#2a9d8f",P:"#f4a7b9",C:"#f6f0e4"};
 // Pour chaque thème : trois couleurs et un décalage, pour que chaque chapitre ait sa propre frise
 const PAL={"Carton":["M","R","N",0],"Récup":["T","M","N",1],"Expériences":["T","P","N",2],"Cartes":["R","P","M",3],"Boîtes":["T","R","M",4],"Carnets":["M","P","T",5],"Petits objets":["R","M","T",1],"Jouets":["P","R","N",3],"Marque-pages":["P","T","M",0],"Noël":["R","T","M",2],"Origami":["N","M","P",4],"Nouveautés":["R","M","P",5],"Mes préférées":["P","R","N",2],"Mon carnet":["M","N","T",4],"Défi du jour":["R","N","M",1],"_garde":["N","R","M",0],"_":["N","T","R",3]};
+// Sommaire : chaque thème a sa tuile, avec les couleurs de sa frise (fond = 1re couleur, forme = 2e)
+function pastille(nom){const [a,b,,d]=PAL[nom]||PAL._,k=(d*3+nom.length)%8;
+  return `<svg viewBox="0 0 20 20" aria-hidden="true">${tuileGeo(k,COUL[a],COUL[b])}</svg>`}
 function tuileGeo(k,fond,c){ // une tuile 20 x 20 : fond + une forme
   const f=[`<circle cx="10" cy="10" r="6.5" fill="${c}"/>`,`<path d="M3 0A7 7 0 0 0 17 0Z" fill="${c}"/>`,`<path d="M0 20L10 2L20 20Z" fill="${c}"/>`,`<path d="M0 20L0 0A20 20 0 0 1 20 20Z" fill="${c}"/>`,`<path d="M20 0L20 20L0 20Z" fill="${c}"/>`,`<circle cx="10" cy="10" r="5" fill="none" stroke="${c}" stroke-width="3.5"/>`,`<path d="M3 20A7 7 0 0 1 17 20Z" fill="${c}"/>`,`<rect x="4" y="3" width="3" height="14" fill="${c}"/><rect x="9" y="3" width="3" height="14" fill="${c}"/><rect x="14" y="3" width="3" height="14" fill="${c}"/>`][k%8];
   return `<rect width="20" height="20" fill="${fond}"/>${f}`}
@@ -311,7 +314,7 @@ function construire(){
   if(P.length%2===0)ajoute({cls:"blanc",html:""});
   ajoute({cls:"dos",dur:true,html:""});
   // Sommaire
-  const lignes=Object.entries(ancres).map(([nom,i])=>`<li><button data-aller="${i}"><i style="background:${(TH[nom]||[{"Défi du jour":"#d92d2d","Fiches":"#fde2e2","Mes préférées":"#ffd6e5","Mon carnet":"#fff0b8"}[nom]])[0]}"></i>${esc(nom)}<em>${i+1}</em></button></li>`).join("");
+  const lignes=Object.entries(ancres).map(([nom,i])=>`<li><button data-aller="${i}">${pastille(nom)}${esc(nom)}<em>${i+1}</em></button></li>`).join("");
   P[iSom].html=`<h2>Sommaire</h2><ul>${lignes}</ul>`;
   return {P,ancres}}
 function pagesFiche(f,ch){const ok=faits.includes(f.id),fin=sch(f.t,f.s.length-1),aime=aimes.includes(f.id),non=ecartes.includes(f.id);
