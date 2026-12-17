@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Le grand livre des activités de Gaby</title>
-<meta name="claude:search" content="Un livre numérique d'activités de bricolage pour une enfant, à feuilleter sur tablette : couverture, sommaire, chapitres (carton, récup, expériences, cartes…), une activité par page avec l'image du résultat, sa description, le matériel, et la vidéo qui s'ouvre en touchant l'image. On tourne les pages du doigt comme dans un vrai livre. Il contient aussi des fiches pas à pas illustrées, un défi du jour, un chapitre des pages préférées et un carnet de créations avec photos.">
+<title>Le TRÈS grand livre des activités de Gaby</title>
+<meta name="claude:search" content="Le TRÈS grand livre des activités : un livre numérique d'activités de bricolage pour une enfant, à feuilleter sur tablette : couverture, sommaire, chapitres (carton, récup, expériences, cartes…), une activité par page avec l'image du résultat, sa description, le matériel, et la vidéo qui s'ouvre en touchant l'image. On tourne les pages du doigt comme dans un vrai livre. Il contient aussi des fiches pas à pas illustrées, un défi du jour, un chapitre des pages préférées et un carnet de créations avec photos.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#2b1d14">
 <link rel="icon" href="icon-192.png">
@@ -44,6 +44,7 @@ button *{pointer-events:none}
 /* Onglets de couleur, comme des marque-pages collés sur la tranche du livre */
 #onglets{position:fixed;right:0;top:0;bottom:0;width:60px;display:flex;flex-direction:column;justify-content:center;gap:5px;z-index:6;padding:8px 0}
 #onglets button{height:clamp(30px,6vh,46px);border:0;border-radius:10px 0 0 10px;font-family:Fredoka;font-weight:600;font-size:11px;padding:0 4px 0 8px;text-align:left;color:#3b2414;box-shadow:-2px 2px 0 #0003;line-height:1.05;overflow:hidden}
+#onglets .cpt{background:#2b1d14;color:#f6e8d8;border:2px solid #f6e8d8;border-right:0;border-radius:10px 0 0 10px;font-weight:800;font-size:12px;text-align:center;padding:5px 2px;white-space:nowrap}
 #onglets button.spec{background:#fffaf2;font-size:17px;text-align:center;padding:0}
 </style>
 <nav id="onglets" aria-label="Chapitres"></nav>
@@ -65,6 +66,20 @@ button *{pointer-events:none}
 .etiq h1{font-size:clamp(22px,4.4vh,40px)}.etiq h1 span{color:var(--rouge);display:block;font-size:1.3em}
 .couv svg{width:38%;max-width:170px}
 .dos{background:var(--kraft)}
+/* Couverture : carton kraft couvert de confettis de papier */
+.couv .confettis{position:absolute;inset:0;width:100%;max-width:none;height:100%}
+.etiq .tres{display:inline-block;background:var(--rouge);color:#fff;padding:2px 12px 4px;border-radius:8px;transform:rotate(-4deg);margin:0 4px;font-size:1.15em;box-shadow:0 3px 0 #8f1515}
+.couv .sous{position:relative;font-family:Fredoka;font-weight:600;color:#3b2414;background:#fffaf2d9;padding:4px 14px;border-radius:999px;font-size:clamp(13px,2.2vh,17px)}
+/* Page de garde : rayures colorées, étiquette au nom de Gaby, mode d'emploi en gommettes */
+.garde{background:repeating-linear-gradient(135deg,#ffd6e5 0 28px,#fff0b8 28px 56px,#d4ecff 56px 84px,#d8f0d2 84px 112px,#ffd9cc 112px 140px)}
+.garde .pg{justify-content:center;gap:12px;padding:6% 8%}
+.garde .carte{background:#fffaf2;border-radius:18px;padding:22px 22px 18px;box-shadow:0 6px 0 #0000001f;position:relative}
+.garde .carte::before{content:"";position:absolute;top:-12px;left:50%;width:90px;height:24px;background:var(--tape);transform:translateX(-50%) rotate(-3deg)}
+.garde h2{font-size:clamp(17px,2.8vh,22px);color:var(--soft);text-align:center}
+.garde .nom{font-family:Fredoka;font-weight:700;font-size:clamp(46px,10vh,84px);text-align:center;line-height:1;margin:4px 0 14px;background:linear-gradient(90deg,#d92d2d,#f08c00,#2f9e44,#1c7ed6,#ae3ec9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.garde ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.garde li{display:flex;gap:10px;align-items:center;font-size:clamp(13px,2.1vh,16px)}
+.garde li b.g{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:15px}
 /* Page de chapitre */
 .chap .pg{justify-content:center;align-items:center;text-align:center;gap:10px}
 .chap svg{width:34%;max-width:150px}
@@ -144,6 +159,7 @@ dialog .bas{justify-content:center;margin-top:16px}
   <div id="ecran"></div>
   <div class="cmd"><button id="cMoins" aria-label="Reculer de 10 secondes">−10</button><button id="cLec" aria-label="Lecture ou pause">❚❚</button><button id="cPlus" aria-label="Avancer de 10 secondes">+10</button><button id="cVit" aria-label="Vitesse">1×</button><input type="range" id="cPos" min="0" max="100" value="0" aria-label="Position dans la vidéo"><span id="cTps">0:00</span></div>
 </div>
+<dialog id="limite"><h2>C'est tout pour aujourd'hui ! 🌙</h2><p>Tu as regardé tes vidéos du jour. Tu peux encore revoir celles d'aujourd'hui, suivre une <b>fiche pas à pas</b> ou relever le <b>défi du jour</b>.</p><p>Demain, de nouvelles vidéos t'attendent !</p><div class="bas"><button class="b r" id="limiteOk">D'accord</button></div></dialog>
 <dialog id="bravo"><h2>Bravo ! 🎉</h2><p id="bravoT"></p><p>Prends une photo de ta création pour ton carnet ?</p><div class="bas"><button class="b r" id="bravoPhoto">📷 Prendre une photo</button><button class="b" id="bravoNon">Plus tard</button></div></dialog>
 <input type="file" id="appareil" accept="image/*" capture="environment" hidden>
 
@@ -156,7 +172,7 @@ dialog .bas{justify-content:center;margin-top:16px}
 // Ce qui est propre à Gaby (pages vues, aimées, faites, photos) reste sur la tablette.
 // =====================================================================
 const TABLEAU="https://docs.google.com/spreadsheets/d/e/2PACX-1vSz2o14QwXpC1zfdOUditBzynCUEv0sSKBqVrPHHpJt3_d4kl3YGR5V5DcoPElq9nwmSXa2ITCCYtGk/pub?single=true&output=csv&gid=";
-const GID={videos:884099339,fiches:1875582370,defis:1009985908,dessins:1862265863};
+const GID={videos:884099339,fiches:1875582370,defis:1009985908,dessins:1862265863,reglages:330317638};
 const TH={"Carton":["#ead7c0","M8 22h48v32H8z M8 22l8-12h32l8 12 M26 22v10h12V22"],"Récup":["#d8f0d2","M27 8h10v6l5 7v35H22V21l5-7z M22 33h20 M22 45h20"],"Expériences":["#d4ecff","M26 8h12 M29 8v16L15 50a4 4 0 0 0 4 6h26a4 4 0 0 0 4-6L35 24V8 M21 42h22"],"Cartes":["#ffd9cc","M8 18h48v32H8z M8 18l24 18 24-18"],"Boîtes":["#c9f1ec","M10 24 32 14l22 10v22L32 56 10 46z M10 24l22 10 22-10 M32 34v22"],"Carnets":["#fff0b8","M16 10h30v44H16z M22 10v44 M28 22h12 M28 30h12"],"Petits objets":["#ffe3c2","M24 8h16v20l-4 28h-8l-4-28z M24 28h16"],"Jouets":["#ffd6e5","M32 10a22 22 0 1 0 .1 0z M32 22a10 10 0 1 0 .1 0z"],"Marque-pages":["#e8dcff","M20 8h24v48L32 46 20 56z"],"Noël":["#d6f5d0","M32 8l16 22H38l12 18H14l12-18H16z M28 48h8v8h-8z"],"Origami":["#cfe8ff","M12 44 32 14l20 30z M32 14v30"],"Nouveautés":["#ffe0e0","M32 8l6 16h17l-14 10 5 17-14-10-14 10 5-17L9 24h17z"]};
 const ICO=(th,c="#3b2414")=>`<svg viewBox="0 0 64 64" fill="none" stroke="${c}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${(TH[th]||TH["Nouveautés"])[1]}"/></svg>`;
 const $=s=>document.querySelector(s);
@@ -205,6 +221,10 @@ async function onglet(nom){
   return ""}
 
 let V=[],F=[],D=[],DESSINS={};
+// Limite du nombre de vidéos par jour (onglet « Réglages » du tableau ; 5 si le tableau ne répond pas ; 0 = pas de limite)
+let LIMITE=5;
+const aujourdhui=()=>{const a=new Date();return a.getFullYear()+"-"+(a.getMonth()+1)+"-"+a.getDate()};
+const jour=()=>{const o=lire("livre-jour",{});return o.j===aujourdhui()?o:{j:aujourdhui(),ids:[]}};
 const CHAPITRES=["Carton","Récup","Expériences","Cartes","Boîtes","Carnets","Petits objets","Jouets","Marque-pages","Noël","Origami","Nouveautés"];
 
 // ----- Fabrication des pages -----
@@ -220,28 +240,35 @@ function pageActivite(v,ch){
   ${v.mat?`<p class="mat"><b>Il te faut :</b> ${esc(v.mat)}</p>`:""}
   <div class="bas"><button class="b${aime?" on":""}" data-aime="${esc(v.id)}">${aime?"♥ J'aime":"♡ J'aime"}</button><button class="b${ok?" fait":""}" data-fini="${esc(v.id)}">${ok?"✓ Fait !":"J'ai fini !"}</button><button class="b" data-non="${esc(v.id)}" aria-label="Je n'aime pas">👎</button></div>
   ${non?`<div class="adieu">Tu n'aimes pas cette page : elle partira la prochaine fois que tu ouvriras le livre.<br><button class="b" data-remet="${esc(v.id)}" style="margin-top:8px">Garder la page</button></div>`:""}`}}
+// Confettis de papier de la couverture (positions fixes, pour que la couverture soit toujours la même)
+const CONFETTIS=(()=>{const c=["#d92d2d","#f7c948","#1c7ed6","#2f9e44","#e64980","#f08c00","#ae3ec9","#fffaf2"];let s=7,r=()=>(s=(s*9301+49297)%233280)/233280;let o="";
+  for(let i=0;i<70;i++){const x=(i*61.803+r()*8)%100,y=(i*37.7+r()*8)%100,a=r()*360,k=c[Math.floor(r()*c.length)],w=2+r()*3.5;o+=i%3?`<rect x="${x}" y="${y}" width="${w}" height="${w*.45}" fill="${k}" transform="rotate(${a} ${x} ${y})" opacity=".9"/>`:`<circle cx="${x}" cy="${y}" r="${w/3}" fill="${k}" opacity=".9"/>`}
+  return `<svg class="confettis" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${o}</svg>`})();
 function construire(){
   const P=[],ancres={};
   const ajoute=(p)=>{P.push(p);return P.length-1};
   // Couverture
-  ajoute({cls:"couv",dur:true,html:`<div class="etiq"><h1>Le grand livre des activités<span>de Gaby</span></h1></div><svg viewBox="0 0 64 64" fill="none" stroke="#3b2414" stroke-width="3" stroke-linecap="round"><circle cx="20" cy="48" r="8"/><circle cx="44" cy="48" r="8"/><path d="M26 42 46 8 M38 42 18 8" stroke="#d92d2d"/></svg>`});
+  ajoute({cls:"couv",dur:true,html:`${CONFETTIS}<div class="etiq"><h1>Le <span class="tres">TRÈS</span> grand livre des activités<span>de Gaby</span></h1></div><svg viewBox="0 0 64 64" fill="none" stroke="#3b2414" stroke-width="3" stroke-linecap="round" style="position:relative"><circle cx="20" cy="48" r="8"/><circle cx="44" cy="48" r="8"/><path d="M26 42 46 8 M38 42 18 8" stroke="#d92d2d"/></svg><p class="sous">Carton · Récup · Expériences · Cartes · et plein d'autres idées</p>`});
   // Page de garde
-  ajoute({cls:"garde",html:`<h2>Ce livre appartient à Gaby</h2><p>Comment ça marche :</p><ul><li><b>Tourne les pages</b> avec ton doigt, comme un vrai livre.</li><li><b>Touche l'image</b> d'une activité pour voir la vidéo.</li><li><b>♡ J'aime</b> : la page va aussi dans « Mes préférées ».</li><li><b>J'ai fini !</b> : prends une photo pour ton carnet.</li><li><b>👎</b> : la page s'en va.</li><li>Les <b>onglets de couleur</b> à droite t'emmènent à un chapitre.</li></ul>`});
+  ajoute({cls:"garde",html:`<div class="carte"><h2>Ce livre appartient à</h2><p class="nom">Gaby</p><ul>
+  <li><b class="g" style="background:#1c7ed6">↻</b><span><b>Tourne les pages</b> avec ton doigt, comme un vrai livre.</span></li>
+  <li><b class="g" style="background:#d92d2d">▶</b><span><b>Touche l'image</b> pour voir la vidéo${LIMITE?` (${LIMITE} vidéos par jour)`:""}.</span></li>
+  <li><b class="g" style="background:#e64980">♥</b><span><b>J'aime</b> : la page va aussi dans « Mes préférées ».</span></li>
+  <li><b class="g" style="background:#2f9e44">✓</b><span><b>J'ai fini !</b> : prends une photo pour ton carnet.</span></li>
+  <li><b class="g" style="background:#868e96">✕</b><span><b>👎</b> : la page s'en va.</span></li>
+  <li><b class="g" style="background:#f08c00">☰</b><span>Les <b>onglets de couleur</b> t'emmènent à un chapitre.</span></li></ul></div>`});
   // Sommaire (rempli plus bas, une fois les numéros de pages connus)
   const iSom=ajoute({cls:"som",html:""});
   // Défi du jour
   ancres["Défi du jour"]=ajoute(pageDefi());
-  // Chapitres de vidéos
+  // Chapitres : les vidéos du thème, puis ses fiches pas à pas
   const sel=V.filter(v=>!ecartesAuDepart.has(v.id));
-  for(const ch of CHAPITRES){const l=sel.filter(v=>v.th===ch).sort((a,b)=>a.m-b.m);if(!l.length)continue;
+  for(const ch of CHAPITRES){const l=sel.filter(v=>v.th===ch).sort((a,b)=>a.m-b.m),lf=F.filter(f=>f.th===ch);if(!l.length&&!lf.length)continue;
     if(P.length%2===1)ajoute({cls:"blanc",html:""}); // un chapitre commence toujours sur une page de droite
-    ancres[ch]=ajoute({cls:"chap",fond:TH[ch][0],html:`${ICO(ch)}<h2>${esc(ch)}</h2><p>${l.length} activité${l.length>1?"s":""}</p>`});
-    l.forEach(v=>ajoute(pageActivite(v,ch)))}
-  // Fiches pas à pas
-  if(F.length){if(P.length%2===1)ajoute({cls:"blanc",html:""});
-    ancres["Fiches"]=ajoute({cls:"chap",fond:"#fde2e2",html:`<svg viewBox="0 0 64 64" fill="none" stroke="#3b2414" stroke-width="3.5" stroke-linejoin="round"><path d="M14 8h28l8 8v40H14z M42 8v8h8 M22 26h20 M22 34h20 M22 42h14"/></svg><h2>Fiches pas à pas</h2><p>Sans vidéo, avec des dessins</p>`});
-    for(const f of F){ajoute({cle:f.id,cls:"fiche",html:`<div class="rub"><i style="background:${(TH[f.th]||TH.Nouveautés)[0]}"></i>Fiche pas à pas</div><h2 style="font-size:clamp(24px,4.6vh,36px);margin:6px 0 12px">${esc(f.t)}</h2><div class="puces"><span>⏱ ${f.m} min</span><span>${f.s.length} étapes</span></div>${f.mat?`<p class="mat"><b>Il te faut :</b> ${esc(f.mat)}</p>`:""}${f.tip?`<p style="background:#fff0b8;border-radius:10px;padding:10px 12px;margin-top:14px">💡 ${esc(f.tip)}</p>`:""}<div class="bas"><button class="b${faits.includes(f.id)?" fait":""}" data-fini="${esc(f.id)}">${faits.includes(f.id)?"✓ Fait !":"J'ai fini !"}</button></div>`});
-      for(let i=0;i<f.s.length;i+=2){ajoute({cls:"fiche",html:`<div class="rub">${esc(f.t)}</div>`+[i,i+1].filter(k=>k<f.s.length).map(k=>`<div class="etape">${sch(f.t,k)}<p><span class="n">${k+1}</span>${esc(f.s[k])}</p></div>`).join("")})}}}
+    const n=l.length+lf.length;
+    ancres[ch]=ajoute({cls:"chap",fond:TH[ch][0],html:`${ICO(ch)}<h2>${esc(ch)}</h2><p>${n} activité${n>1?"s":""}</p>`});
+    l.forEach(v=>ajoute(pageActivite(v,ch)));
+    lf.forEach(f=>pagesFiche(f,ch).forEach(ajoute))}
   // Mes préférées
   if(P.length%2===1)ajoute({cls:"blanc",html:""});
   const pref=V.filter(v=>aimes.includes(v.id));
@@ -259,6 +286,14 @@ function construire(){
   const lignes=Object.entries(ancres).map(([nom,i])=>`<li><button data-aller="${i}"><i style="background:${(TH[nom]||[{"Défi du jour":"#d92d2d","Fiches":"#fde2e2","Mes préférées":"#ffd6e5","Mon carnet":"#fff0b8"}[nom]])[0]}"></i>${esc(nom)}<em>${i+1}</em></button></li>`).join("");
   P[iSom].html=`<h2>Sommaire</h2><ul>${lignes}</ul>`;
   return {P,ancres}}
+function pagesFiche(f,ch){const ok=faits.includes(f.id),fin=sch(f.t,f.s.length-1);
+  const P=[{cle:f.id,cls:"fiche",html:`<div class="rub"><i style="background:${(TH[f.th]||TH.Nouveautés)[0]}"></i>${esc(ch)} · fiche pas à pas</div>
+    ${ok?'<div class="tampon ok">Fait !</div>':""}${fin?fin.replace('class="sch"','class="sch" style="max-height:38%"'):""}
+    <h3 style="font-size:clamp(20px,3.6vh,28px);margin:10px 0 6px">${esc(f.t)}</h3><div class="puces"><span>⏱ ${f.m} min</span><span>${f.s.length} étapes</span><span>sans vidéo</span></div>
+    ${f.mat?`<p class="mat"><b>Il te faut :</b> ${esc(f.mat)}</p>`:""}${f.tip?`<p style="background:#fff0b8;border-radius:10px;padding:8px 12px;margin:10px 0 0;font-size:14px">💡 ${esc(f.tip)}</p>`:""}
+    <div class="bas"><button class="b${ok?" fait":""}" data-fini="${esc(f.id)}">${ok?"✓ Fait !":"J'ai fini !"}</button></div>`}];
+  for(let i=0;i<f.s.length;i+=2)P.push({cls:"fiche",html:`<div class="rub">${esc(f.t)}</div>`+[i,i+1].filter(k=>k<f.s.length).map(k=>`<div class="etape">${sch(f.t,k)}<p><span class="n">${k+1}</span>${esc(f.s[k])}</p></div>`).join("")});
+  return P}
 function pageDefi(){if(!D.length)return{cls:"defi",html:`<p class="vide">Pas de défi aujourd'hui.</p>`};
   const a=new Date(),j=Math.floor(new Date(a.getFullYear(),a.getMonth(),a.getDate())/864e5);
   const o=lire("livre-defi",{}),n=o.j===j?o.n||0:0,txt=D[(j*7+n*11)%D.length],id="d:"+txt,ok=faits.includes(id);
@@ -279,11 +314,11 @@ function ouvrir(pageVoulue){
   livre.loadFromHTML(z.querySelectorAll(".page"));
   const p=Math.min(Math.max(0,pageVoulue||0),P.length-1);if(p)livre.turnToPage(p);
   livre.on("flip",e=>{ecrire("livre-page",e.data);charger(e.data)});
-  charger(p);onglets();photos()}
+  charger(p);onglets();compteur();photos()}
 // Les images ne se chargent que pour les pages proches (le livre en a beaucoup)
 function charger(i){document.querySelectorAll("#livre .page").forEach((pg,k)=>{if(Math.abs(k-i)<=4)pg.querySelectorAll("img[data-src]").forEach(im=>{im.src=im.dataset.src;im.removeAttribute("data-src")})})}
 function onglets(){const N=$("#onglets");
-  N.innerHTML=`<button class="spec" data-aller="2" aria-label="Sommaire">☰</button><button class="spec" data-hasard="1" aria-label="Une page au hasard">🎲</button>`+
+  N.innerHTML=`<div id="compteur" class="cpt"></div><button class="spec" data-aller="2" aria-label="Sommaire">☰</button><button class="spec" data-hasard="1" aria-label="Une page au hasard">🎲</button>`+
   Object.entries(ancres).filter(([n])=>n!=="Défi du jour").map(([n,i])=>`<button data-aller="${i}" style="background:${(TH[n]||[{"Fiches":"#fde2e2","Mes préférées":"#ffd6e5","Mon carnet":"#fff0b8"}[n]])[0]}">${esc(n)}</button>`).join("")}
 const aller=i=>{if(!livre)return;try{livre.flip(+i,"top")}catch(e){livre.turnToPage(+i)}charger(+i)};
 $("#prec").addEventListener("click",()=>livre&&livre.flipPrev());
@@ -321,6 +356,9 @@ function terminer(id){if(!faits.includes(id)){faits.push(id);ecrire("livre-faits
 const prendrePhoto=id=>{photoPour=id;$("#appareil").value="";$("#appareil").click()};
 $("#bravoPhoto").addEventListener("click",()=>{$("#bravo").close();prendrePhoto(photoPour)});
 $("#bravoNon").addEventListener("click",()=>$("#bravo").close());
+$("#limiteOk").addEventListener("click",()=>$("#limite").close());
+// Petit compteur en haut des onglets : 🎬 2/5
+function compteur(){const c=$("#compteur");if(!c)return;if(!LIMITE){c.hidden=true;return}const n=jour().ids.length;c.hidden=false;c.textContent="🎬 "+Math.min(n,LIMITE)+"/"+LIMITE;c.title=n>=LIMITE?"Plus de vidéo aujourd'hui":"Vidéos regardées aujourd'hui"}
 $("#bravo").addEventListener("close",()=>ouvrir(livre.getCurrentPageIndex()));   // le tampon « Fait ! » et le carnet se mettent à jour
 $("#appareil").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];if(!f||!photoPour)return;try{await photoMettre(photoPour,await reduire(f))}catch(err){}
   if(ancres["Mon carnet"]!=null){ouvrir(ancres["Mon carnet"]);}});
@@ -331,7 +369,10 @@ async function photos(){for(const el of document.querySelectorAll("#livre [data-
 let lecteur=null,tic=null,api=null,enCours=null,vitesse=1;
 const chargerApi=()=>api||(api=new Promise((ok,ko)=>{if(window.YT&&YT.Player)return ok();window.onYouTubeIframeAPIReady=ok;const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";s.onerror=ko;document.head.appendChild(s);setTimeout(()=>ko(0),8000)}));
 const mmss=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
-function voir(id){const v=V.find(x=>x.id===id);if(!v)return;enCours=v;
+function voir(id){const v=V.find(x=>x.id===id);if(!v)return;
+  // Revoir une vidéo déjà ouverte aujourd'hui ne compte pas ; une nouvelle vidéo compte, jusqu'à la limite
+  const J=jour();if(!J.ids.includes(id)){if(LIMITE&&J.ids.length>=LIMITE){$("#limite").showModal();return}J.ids.push(id);ecrire("livre-jour",J);compteur()}
+  enCours=v;
   if(!vues.includes(id)){vues.push(id);ecrire("livre-vues",vues);redessiner(v)}   // tampon « Déjà vue »
   $("#lecT").textContent=v.t;vitesse=1;$("#cVit").textContent="1×";$("#cLec").textContent="❚❚";
   const e=$("#ecran");e.innerHTML=`<div id="yt"></div><div id="voile"></div><div id="finv" style="background-image:url('${img(id)}')"><button class="b r" id="revoir">↻ Revoir</button></div>`;
@@ -351,7 +392,8 @@ $("#lecF").addEventListener("click",()=>{clearInterval(tic);try{lecteur&&lecteur
 
 // ----- Démarrage -----
 (async()=>{
-  const [tv,tf,td,tds]=await Promise.all(["videos","fiches","defis","dessins"].map(onglet));
+  const [tv,tf,td,tds,tr]=await Promise.all(["videos","fiches","defis","dessins","reglages"].map(onglet));
+  {const L=csv(tr||"");for(const r of L.slice(1))if(/vid[ée]os?\s+par\s+jour/i.test(r[0]||"")){const n=parseInt(r[1]);if(n>=0)LIMITE=n}}
   V=videosDe(tv)||[];F=fichesDe(tf)||[];D=defisDe(td)||[];
   try{DESSINS=await (await fetch("dessins.json")).json()}catch(e){}
   const o=dessinsDe(tds||"");for(const f in o){const b=(DESSINS[f]||[]).slice();o[f].forEach((d,i)=>{if(d)b[i]=d});DESSINS[f]=b}
