@@ -220,13 +220,18 @@ const cols=L=>{const h=L[0].map(x=>x.trim().toLowerCase());return n=>h.findIndex
 const cache=v=>/^(oui|x|1|true)/i.test(String(v||"").trim());
 const idDe=l=>{const m=String(l).match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([A-Za-z0-9_-]{11})/);return m?(/shorts\//.test(l)?"s:":"")+m[1]:null};
 const vid=id=>id.replace(/^s:/,"");
+// Dans un chapitre : les vidéos d'un même groupe (colonne « Groupe » du tableau) restent ensemble,
+// les groupes dans l'ordre où ils apparaissent dans le tableau, puis de la plus courte à la plus longue.
+// Une vidéo sans groupe va à la fin du chapitre.
+function rangerParGroupe(l){const rang={};l.forEach(v=>{if(v.g&&!(v.g in rang))rang[v.g]=Object.keys(rang).length});
+  const r=v=>v.g?rang[v.g]:999;return l.slice().sort((a,b)=>r(a)-r(b)||a.m-b.m||a.o-b.o)}
 function videosDe(t){const L=csv(t);if(L.length<2)return null;const c=cols(L);
-  const cL=c("lien"),cT=c("titre"),cTh=c("th"),cM=c("temps"),cN=c("niveau"),cMat=c("mat"),cC=c("cacher"),cD=c("desc");
+  const cL=c("lien"),cT=c("titre"),cTh=c("th"),cM=c("temps"),cN=c("niveau"),cMat=c("mat"),cC=c("cacher"),cD=c("desc"),cG=c("groupe");
   const l=[];for(const r of L.slice(1)){const id=idDe(r[cL]||"");if(!id||cache(r[cC]))continue;
     let th=(r[cTh]||"").trim();if(!TH[th])th="Nouveautés";
     let t=(r[cT]||"").trim()||"Une nouvelle idée",langue="";
     const m=t.match(/\s*\((en anglais|en espagnol)\)\s*$/i);if(m){langue=m[1];t=t.slice(0,m.index)}
-    l.push({id,t,th,langue,m:parseInt(r[cM])||15,n:(r[cN]||"").trim()||"Facile",mat:(r[cMat]||"").trim(),desc:cD>=0?(r[cD]||"").trim():""})}
+    l.push({id,t,th,langue,m:parseInt(r[cM])||15,n:(r[cN]||"").trim()||"Facile",mat:(r[cMat]||"").trim(),desc:cD>=0?(r[cD]||"").trim():"",g:cG>=0?(r[cG]||"").trim():"",o:l.length})}
   return l.length?l:null}
 function fichesDe(t){const L=csv(t);if(L.length<2)return null;const c=cols(L);
   const cT=c("titre"),cTh=c("th"),cM=c("temps"),cMat=c("mat"),cA=c("astuce"),cC=c("cacher");
@@ -305,7 +310,7 @@ function construire(){
   const iSom=ajoute({cls:"som",html:""});
   // Chapitres : les vidéos du thème, puis ses fiches pas à pas
   const sel=V.filter(v=>!ecartesAuDepart.has(v.id));
-  for(const ch of CHAPITRES){const l=sel.filter(v=>v.th===ch).sort((a,b)=>a.m-b.m),lf=F.filter(f=>f.th===ch&&!ecartesAuDepart.has(f.id));if(!l.length&&!lf.length)continue;
+  for(const ch of CHAPITRES){const l=rangerParGroupe(sel.filter(v=>v.th===ch)),lf=F.filter(f=>f.th===ch&&!ecartesAuDepart.has(f.id));if(!l.length&&!lf.length)continue;
     thc=ch;if(P.length%2===1)ajoute({cls:"blanc",html:""}); // un chapitre commence toujours sur une page de droite
     const n=l.length+lf.length;
     ancres[ch]=ajoute({cls:"chap",fond:TH[ch][0],html:`${ICO(ch)}<h2>${esc(ch)}</h2><p>${n} activité${n>1?"s":""}</p>`});
