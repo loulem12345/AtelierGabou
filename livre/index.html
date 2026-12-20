@@ -183,7 +183,7 @@ dialog .bas{justify-content:center;margin-top:16px}
 <div id="lecteur" hidden>
   <div class="haut"><b id="lecT"></b><button class="b r" id="lecF">✕ Fermer</button></div>
   <div id="ecran"></div>
-  <div class="cmd"><button id="cMoins" aria-label="Reculer de 10 secondes">−10</button><button id="cLec" aria-label="Lecture ou pause">❚❚</button><button id="cPlus" aria-label="Avancer de 10 secondes">+10</button><button id="cVit" aria-label="Vitesse">1×</button><input type="range" id="cPos" min="0" max="100" value="0" aria-label="Position dans la vidéo"><span id="cTps">0:00</span></div>
+  <div class="cmd"><button id="cMoins" aria-label="Reculer de 10 secondes">−10</button><button id="cLec" aria-label="Lecture ou pause">❚❚</button><button id="cPlus" aria-label="Avancer de 10 secondes">+10</button><button id="cVit" aria-label="Vitesse">1×</button><button id="cSon" aria-label="Remettre le son">🔇</button><input type="range" id="cPos" min="0" max="100" value="0" aria-label="Position dans la vidéo"><span id="cTps">0:00</span></div>
 </div>
 <dialog id="limite"><h2>C'est tout pour aujourd'hui ! 🌙</h2><p>Tu as regardé tes vidéos du jour. Tu peux encore revoir celles d'aujourd'hui, suivre une <b>fiche pas à pas</b> ou relever le <b>défi du jour</b>.</p><p>Demain, de nouvelles vidéos t'attendent !</p><div class="bas"><button class="b r" id="limiteOk">D'accord</button></div></dialog>
 <dialog id="bravo"><h2>Bravo ! 🎉</h2><p id="bravoT"></p><p>Prends une photo de ta création pour ton carnet ?</p><div class="bas"><button class="b r" id="bravoPhoto">📷 Prendre une photo</button><button class="b" id="bravoNon">Plus tard</button></div></dialog>
@@ -446,19 +446,22 @@ function voir(id){const v=V.find(x=>x.id===id);if(!v)return;
   const J=jour();if(!J.ids.includes(id)){if(LIMITE&&J.ids.length>=LIMITE){$("#limite").showModal();return}J.ids.push(id);ecrire("livre-jour",J);compteur()}
   enCours=v;
   if(!vues.includes(id)){vues.push(id);ecrire("livre-vues",vues);redessiner(v)}   // tampon « Déjà vue »
-  $("#lecT").textContent=v.t;vitesse=1;$("#cVit").textContent="1×";$("#cLec").textContent="❚❚";
+  $("#lecT").textContent=v.t;vitesse=1;$("#cVit").textContent="1×";$("#cSon").textContent="🔇";$("#cSon").setAttribute("aria-label","Remettre le son");$("#cLec").textContent="❚❚";
   const e=$("#ecran");e.innerHTML=`<div id="yt"></div><div id="voile"></div><div id="finv" style="background-image:url('${img(id)}')"><button class="b r" id="revoir">↻ Revoir</button></div>`;
   $("#lecteur").hidden=false;
-  chargerApi().then(()=>{lecteur=new YT.Player("yt",{host:"https://www.youtube-nocookie.com",videoId:vid(id),playerVars:{controls:0,rel:0,modestbranding:1,playsinline:1,disablekb:1,fs:0,iv_load_policy:3,autoplay:1},
-      events:{onStateChange:ev=>{if(ev.data===0){$("#finv").classList.add("on");$("#cLec").textContent="▶"}else if(ev.data===1){$("#finv").classList.remove("on");$("#cLec").textContent="❚❚"}else if(ev.data===2)$("#cLec").textContent="▶"}}});
+  chargerApi().then(()=>{lecteur=new YT.Player("yt",{host:"https://www.youtube-nocookie.com",videoId:vid(id),playerVars:{controls:0,rel:0,modestbranding:1,playsinline:1,disablekb:1,fs:0,iv_load_policy:3,autoplay:1,mute:1},
+      events:{onReady:ev=>{ev.target.mute()},onStateChange:ev=>{if(ev.data===0){$("#finv").classList.add("on");$("#cLec").textContent="▶"}else if(ev.data===1){$("#finv").classList.remove("on");$("#cLec").textContent="❚❚"}else if(ev.data===2)$("#cLec").textContent="▶"}}});
     clearInterval(tic);tic=setInterval(()=>{if(!lecteur||!lecteur.getDuration)return;const d=lecteur.getDuration()||0,t=lecteur.getCurrentTime()||0;if(d){$("#cPos").max=Math.floor(d);$("#cPos").value=Math.floor(t)}$("#cTps").textContent=mmss(t)+" / "+mmss(d)},500)})
-  .catch(()=>{const f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+vid(id)+"?rel=0&modestbranding=1&playsinline=1&autoplay=1";f.allow="autoplay; encrypted-media";e.replaceChildren(f)})}
+  .catch(()=>{const f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+vid(id)+"?rel=0&modestbranding=1&playsinline=1&autoplay=1&mute=1";f.allow="autoplay; encrypted-media";e.replaceChildren(f)})}
 const basculer=()=>{if(lecteur&&lecteur.getPlayerState)lecteur.getPlayerState()===1?lecteur.pauseVideo():lecteur.playVideo()};
 const saut=d=>{if(lecteur&&lecteur.seekTo)lecteur.seekTo(Math.max(0,lecteur.getCurrentTime()+d),true)};
 $("#ecran").addEventListener("click",e=>{if(e.target.id==="voile")basculer();if(e.target.id==="revoir"&&lecteur){lecteur.seekTo(0,true);lecteur.playVideo()}});
 $("#cLec").addEventListener("click",basculer);$("#cMoins").addEventListener("click",()=>saut(-10));$("#cPlus").addEventListener("click",()=>saut(10));
 $("#cPos").addEventListener("input",e=>{if(lecteur&&lecteur.seekTo)lecteur.seekTo(+e.target.value,true)});
 const VIT=[.5,.75,1,1.25,1.5,2];
+// Son : les vidéos démarrent sans le son, ce bouton le remet (ou le coupe)
+$("#cSon").addEventListener("click",()=>{if(!lecteur||!lecteur.isMuted)return;const muet=lecteur.isMuted();if(muet)lecteur.unMute();else lecteur.mute();
+  $("#cSon").textContent=muet?"🔊":"🔇";$("#cSon").setAttribute("aria-label",muet?"Couper le son":"Remettre le son")});
 $("#cVit").addEventListener("click",()=>{vitesse=VIT[(VIT.indexOf(vitesse)+1)%VIT.length];if(lecteur&&lecteur.setPlaybackRate)lecteur.setPlaybackRate(vitesse);$("#cVit").textContent=(vitesse===.5?"½":vitesse===.75?"¾":String(vitesse).replace(".",","))+"×"});
 $("#lecF").addEventListener("click",()=>{clearInterval(tic);try{lecteur&&lecteur.destroy()}catch(e){}lecteur=null;$("#ecran").replaceChildren();$("#lecteur").hidden=true});
 
