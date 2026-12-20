@@ -31,16 +31,17 @@ button *{pointer-events:none}
 <body>
 
 <style>
-#scene{position:fixed;inset:0;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 46px) 126px env(safe-area-inset-bottom) 64px}
-/* Barre du haut : où on en est dans le livre */
-#ou{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:64px;right:126px;z-index:5;display:flex;align-items:center;gap:14px;color:#f6e8d8}
-#ou b{font-family:Outfit,Fredoka,sans-serif;font-weight:800;font-size:clamp(16px,2.8vh,22px);white-space:nowrap;min-width:9em}
-#ou small{font-family:Fredoka;font-weight:600;font-size:13px;opacity:.75;white-space:nowrap}
-#ou .piste{position:relative;flex:1;display:flex;height:14px;border-radius:7px;overflow:visible;gap:2px}
-#ou .piste button{border:0;padding:0;height:100%;min-width:3px;opacity:.55;cursor:pointer}
-#ou .piste button:first-child{border-radius:7px 0 0 7px}#ou .piste button:last-child{border-radius:0 7px 7px 0}
-#ou .piste button.ici{opacity:1;transform:scaleY(1.35)}
-#ou .curseur{position:absolute;top:-6px;width:4px;height:26px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px #2b1d14;transition:left .4s;pointer-events:none}
+#scene{position:fixed;inset:0;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 52px) 126px env(safe-area-inset-bottom) 64px}
+/* Barre du haut : où on en est dans le livre (étiquette crème, bien lisible sur le fond sombre) */
+#ou{position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:64px;right:126px;height:40px;z-index:5;display:flex;align-items:center;gap:14px;background:#fffaf2;border-radius:12px;padding:0 16px 0 10px;box-shadow:0 3px 0 #0004;color:#1f2a44}
+#ou .pas{width:26px;height:26px;border-radius:5px;flex:none;overflow:hidden}
+#ou .pas svg{width:100%;height:100%;display:block}
+#ou b{font-family:Outfit,Fredoka,sans-serif;font-weight:800;font-size:22px;white-space:nowrap;min-width:7.5em}
+#ou small{font-family:Outfit,Fredoka,sans-serif;font-weight:700;font-size:15px;white-space:nowrap;color:#1f2a44}
+#ou .piste{position:relative;flex:1;display:flex;height:16px;gap:3px}
+#ou .piste button{border:0;padding:0;height:100%;min-width:4px;border-radius:4px;opacity:.3;cursor:pointer}
+#ou .piste button.ici{opacity:1;outline:2px solid #1f2a44;outline-offset:1px}
+#ou .curseur{position:absolute;top:-7px;width:6px;height:30px;border-radius:3px;background:#1f2a44;transition:left .4s;pointer-events:none}
 #livre{position:relative}
 .fl{position:fixed;top:50%;transform:translateY(-50%);width:44px;height:88px;border:0;border-radius:14px;background:#ffffff14;color:#f6e8d8;font-size:30px;z-index:5}
 #prec{left:6px}#suiv{right:66px}
@@ -348,7 +349,7 @@ const titreDe=id=>(carnet[id]&&carnet[id].t)||(V.find(v=>v.id===id)||F.find(f=>f
 
 // ----- Le livre qui se feuillette (bibliothèque StPageFlip, livrée avec le livre) -----
 let livre=null,ancres={},cles=[];
-function dimensions(){const W=innerWidth-190,H=innerHeight-24-46,ratio=0.72;   // une page = 72 % de sa hauteur en largeur
+function dimensions(){const W=innerWidth-190,H=innerHeight-24-52,ratio=0.72;   // une page = 72 % de sa hauteur en largeur
   const paysage=W>H;let h=Math.min(H,paysage?W/2/ratio:W/ratio);return{w:Math.floor(h*ratio),h:Math.floor(h),paysage}}
 function ouvrir(pageVoulue){
   const {P,ancres:A}=construire();ancres=A;cles=P.map(p=>p.cle||"");thPages=P.map(p=>p.th||"");
@@ -368,13 +369,13 @@ const nomDe=th=>NOMS[th]||th||"Début du livre";
 // Les morceaux de la barre : un par chapitre, de la couleur de sa frise, longueur = nombre de pages
 function barre(){const n=thPages.length,deb=Object.entries(ancres).sort((a,b)=>a[1]-b[1]);
   const morceaux=[["Début du livre",0],...deb].map(([nom,i],k,t)=>({nom,i,fin:k+1<t.length?t[k+1][1]:n}));
-  $("#ou").innerHTML=`<b id="ouT"></b><div class="piste">${morceaux.map(m=>{const pal=PAL[m.nom]||PAL._garde;
+  $("#ou").innerHTML=`<span class="pas" id="ouC"></span><b id="ouT"></b><div class="piste">${morceaux.map(m=>{const pal=PAL[m.nom]||PAL._garde;
     return `<button data-aller="${m.i}" data-ch="${esc(m.nom)}" title="${esc(m.nom)}" style="flex:${m.fin-m.i};background:${COUL[pal[0]==="C"?pal[1]:pal[0]]}"></button>`}).join("")}<span class="curseur"></span></div><small id="ouP"></small>`}
 function position(i){const n=thPages.length;if(!n)return;
   // sur une double page, on prend la page de droite si celle de gauche est une page décorative
   let k=i;if(thPages[k]===undefined)k=n-1;
   const nom=i===0?"Couverture":i>=n-1?"Fin du livre":nomDe(thPages[k]);
-  $("#ouT").textContent=nom;$("#ouP").textContent=i>0&&i<n-1?`page ${i+1} sur ${n}`:"";
+  $("#ouT").textContent=nom;$("#ouC").innerHTML=pastille(i===0||i>=n-1?"_garde":thPages[k]||"_garde");$("#ouP").textContent=i>0&&i<n-1?`page ${i+1} sur ${n}`:"";
   $("#ou .curseur").style.left=`calc(${(i/(n-1))*100}% - 2px)`;
   document.querySelectorAll("#ou .piste button").forEach(b=>b.classList.toggle("ici",b.dataset.ch===nomDe(thPages[k])));
   document.querySelectorAll("#onglets button[data-ch]").forEach(b=>b.classList.toggle("ici",b.dataset.ch===thPages[k]))}
