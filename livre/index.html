@@ -31,13 +31,23 @@ button *{pointer-events:none}
 <body>
 
 <style>
-#scene{position:fixed;inset:0;display:grid;place-items:center;padding:env(safe-area-inset-top) 126px env(safe-area-inset-bottom) 64px}
+#scene{position:fixed;inset:0;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 46px) 126px env(safe-area-inset-bottom) 64px}
+/* Barre du haut : où on en est dans le livre */
+#ou{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:64px;right:126px;z-index:5;display:flex;align-items:center;gap:14px;color:#f6e8d8}
+#ou b{font-family:Outfit,Fredoka,sans-serif;font-weight:800;font-size:clamp(16px,2.8vh,22px);white-space:nowrap;min-width:9em}
+#ou small{font-family:Fredoka;font-weight:600;font-size:13px;opacity:.75;white-space:nowrap}
+#ou .piste{position:relative;flex:1;display:flex;height:14px;border-radius:7px;overflow:visible;gap:2px}
+#ou .piste button{border:0;padding:0;height:100%;min-width:3px;opacity:.55;cursor:pointer}
+#ou .piste button:first-child{border-radius:7px 0 0 7px}#ou .piste button:last-child{border-radius:0 7px 7px 0}
+#ou .piste button.ici{opacity:1;transform:scaleY(1.35)}
+#ou .curseur{position:absolute;top:-6px;width:4px;height:26px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px #2b1d14;transition:left .4s;pointer-events:none}
 #livre{position:relative}
 .fl{position:fixed;top:50%;transform:translateY(-50%);width:44px;height:88px;border:0;border-radius:14px;background:#ffffff14;color:#f6e8d8;font-size:30px;z-index:5}
 #prec{left:6px}#suiv{right:66px}
 #attente{position:fixed;inset:0;display:grid;place-items:center;color:#f6e8d8;font-family:Fredoka;font-size:22px;z-index:20;background:var(--bureau)}
 </style>
 <div id="attente">J'ouvre ton livre…</div>
+<div id="ou" aria-live="polite"></div>
 <div id="scene"><div id="livre"></div></div>
 <button class="fl" id="prec" aria-label="Page précédente">‹</button>
 <button class="fl" id="suiv" aria-label="Page suivante">›</button>
@@ -47,6 +57,7 @@ button *{pointer-events:none}
 #onglets{position:fixed;right:0;top:0;bottom:0;width:60px;display:flex;flex-direction:column;justify-content:center;gap:5px;z-index:6;padding:8px 0}
 #onglets button{flex:0 1 46px;min-height:24px; /* les onglets rétrécissent un peu s'il en faut beaucoup */border:0;border-radius:10px 0 0 10px;font-family:Fredoka;font-weight:600;font-size:11px;padding:0 4px 0 8px;text-align:left;color:#3b2414;box-shadow:-2px 2px 0 #0003;line-height:1.05;overflow:hidden}
 #onglets .cpt{background:#2b1d14;color:#f6e8d8;border:2px solid #f6e8d8;border-right:0;border-radius:10px 0 0 10px;font-weight:800;font-size:12px;text-align:center;padding:5px 2px;white-space:nowrap}
+#onglets button.ici{flex-basis:58px;width:calc(100% + 30px);margin-left:-30px;font-size:14px;font-weight:700;padding-left:12px;box-shadow:-4px 3px 0 #0005;position:relative;z-index:1}
 #onglets button.spec{background:#fffaf2;font-size:17px;text-align:center;padding:0}
 </style>
 <nav id="onglets" aria-label="Chapitres"></nav>
@@ -337,10 +348,10 @@ const titreDe=id=>(carnet[id]&&carnet[id].t)||(V.find(v=>v.id===id)||F.find(f=>f
 
 // ----- Le livre qui se feuillette (bibliothèque StPageFlip, livrée avec le livre) -----
 let livre=null,ancres={},cles=[];
-function dimensions(){const W=innerWidth-190,H=innerHeight-24,ratio=0.72;   // une page = 72 % de sa hauteur en largeur
+function dimensions(){const W=innerWidth-190,H=innerHeight-24-46,ratio=0.72;   // une page = 72 % de sa hauteur en largeur
   const paysage=W>H;let h=Math.min(H,paysage?W/2/ratio:W/ratio);return{w:Math.floor(h*ratio),h:Math.floor(h),paysage}}
 function ouvrir(pageVoulue){
-  const {P,ancres:A}=construire();ancres=A;cles=P.map(p=>p.cle||"");
+  const {P,ancres:A}=construire();ancres=A;cles=P.map(p=>p.cle||"");thPages=P.map(p=>p.th||"");
   const el=$("#livre");if(livre){try{livre.destroy()}catch(e){}}
   el.innerHTML="";const z=document.createElement("div");el.appendChild(z);
   z.innerHTML=P.map((p,i)=>`<div class="page ${p.cls||""}" ${p.dur?'data-density="hard"':""} >${p.dur||p.sansFrise?"":`<div class="frise">${frise(p.th)}</div>`}${p.cls==="chap"?`<div class="frise bas">${frise(p.th)}</div>`:""}<div class="pg"${p.fond?` style="background:${p.fond}"`:""}>${p.html}</div>${i>0&&i<P.length-1?`<div class="num">${i+1}</div>`:""}</div>`).join("");
@@ -348,16 +359,34 @@ function ouvrir(pageVoulue){
   livre=new St.PageFlip(z,{width:d.w,height:d.h,size:"fixed",showCover:true,usePortrait:!d.paysage,maxShadowOpacity:.45,flippingTime:650,mobileScrollSupport:false,clickEventForward:true,swipeDistance:20,showPageCorners:true});
   livre.loadFromHTML(z.querySelectorAll(".page"));
   const p=Math.min(Math.max(0,pageVoulue||0),P.length-1);if(p)livre.turnToPage(p);
-  livre.on("flip",e=>{ecrire("livre-page",e.data);charger(e.data)});
-  charger(p);onglets();compteur();photos()}
+  livre.on("flip",e=>{ecrire("livre-page",e.data);charger(e.data);position(e.data)});
+  charger(p);onglets();compteur();photos();barre();position(p)}
+// ----- « Où suis-je ? » : barre de progression en haut + onglet du chapitre mis en avant -----
+let thPages=[];
+const NOMS={"_garde":"Début du livre","_":"Début du livre"};
+const nomDe=th=>NOMS[th]||th||"Début du livre";
+// Les morceaux de la barre : un par chapitre, de la couleur de sa frise, longueur = nombre de pages
+function barre(){const n=thPages.length,deb=Object.entries(ancres).sort((a,b)=>a[1]-b[1]);
+  const morceaux=[["Début du livre",0],...deb].map(([nom,i],k,t)=>({nom,i,fin:k+1<t.length?t[k+1][1]:n}));
+  $("#ou").innerHTML=`<b id="ouT"></b><div class="piste">${morceaux.map(m=>{const pal=PAL[m.nom]||PAL._garde;
+    return `<button data-aller="${m.i}" data-ch="${esc(m.nom)}" title="${esc(m.nom)}" style="flex:${m.fin-m.i};background:${COUL[pal[0]==="C"?pal[1]:pal[0]]}"></button>`}).join("")}<span class="curseur"></span></div><small id="ouP"></small>`}
+function position(i){const n=thPages.length;if(!n)return;
+  // sur une double page, on prend la page de droite si celle de gauche est une page décorative
+  let k=i;if(thPages[k]===undefined)k=n-1;
+  const nom=i===0?"Couverture":i>=n-1?"Fin du livre":nomDe(thPages[k]);
+  $("#ouT").textContent=nom;$("#ouP").textContent=i>0&&i<n-1?`page ${i+1} sur ${n}`:"";
+  $("#ou .curseur").style.left=`calc(${(i/(n-1))*100}% - 2px)`;
+  document.querySelectorAll("#ou .piste button").forEach(b=>b.classList.toggle("ici",b.dataset.ch===nomDe(thPages[k])));
+  document.querySelectorAll("#onglets button[data-ch]").forEach(b=>b.classList.toggle("ici",b.dataset.ch===thPages[k]))}
+$("#ou").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&livre)aller(b.dataset.aller)});
 // Les images ne se chargent que pour les pages proches (le livre en a beaucoup)
 function charger(i){document.querySelectorAll("#livre .page").forEach((pg,k)=>{if(Math.abs(k-i)<=4)pg.querySelectorAll("img[data-src]").forEach(im=>{im.src=im.dataset.src;im.removeAttribute("data-src")})})}
 function onglets(){const N=$("#onglets");
   N.innerHTML=`<div id="compteur" class="cpt"></div><button class="spec" data-aller="2" aria-label="Sommaire">☰</button><button class="spec" data-hasard="1" aria-label="Une page au hasard">🎲</button>`+
-  Object.entries(ancres).filter(([n])=>n!=="Défi du jour").map(([n,i])=>`<button data-aller="${i}" style="background:${(TH[n]||[{"Fiches":"#fde2e2","Mes préférées":"#ffd6e5","Mon carnet":"#fff0b8"}[n]])[0]}">${esc(n)}</button>`).join("")+
+  Object.entries(ancres).filter(([n])=>n!=="Défi du jour").map(([n,i])=>`<button data-aller="${i}" data-ch="${esc(n)}" style="background:${(TH[n]||[{"Fiches":"#fde2e2","Mes préférées":"#ffd6e5","Mon carnet":"#fff0b8"}[n]])[0]}">${esc(n)}</button>`).join("")+
   // Le défi du jour : dernier onglet, en rouge comme sur la couverture
-  (ancres["Défi du jour"]!=null?`<button data-aller="${ancres["Défi du jour"]}" style="background:#e4573d;color:#fff">Défi du jour</button>`:"")}
-const aller=i=>{if(!livre)return;try{livre.flip(+i,"top")}catch(e){livre.turnToPage(+i)}charger(+i)};
+  (ancres["Défi du jour"]!=null?`<button data-aller="${ancres["Défi du jour"]}" data-ch="Défi du jour" style="background:#e4573d;color:#fff">Défi du jour</button>`:"")}
+const aller=i=>{if(!livre)return;try{livre.flip(+i,"top")}catch(e){livre.turnToPage(+i)}charger(+i);position(+i)};
 $("#prec").addEventListener("click",()=>livre&&livre.flipPrev());
 $("#suiv").addEventListener("click",()=>livre&&livre.flipNext());
 $("#onglets").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
