@@ -31,10 +31,10 @@ button *{pointer-events:none}
 <body>
 
 <style>
-#scene{position:fixed;inset:0;display:grid;place-items:center;padding:env(safe-area-inset-top) 126px env(safe-area-inset-bottom) 64px}
+#scene{position:fixed;inset:0;display:grid;place-items:center;padding:env(safe-area-inset-top) 166px env(safe-area-inset-bottom) 64px}
 #livre{position:relative}
 .fl{position:fixed;top:50%;transform:translateY(-50%);width:44px;height:88px;border:0;border-radius:14px;background:#ffffff14;color:#f6e8d8;font-size:30px;z-index:5}
-#prec{left:6px}#suiv{right:66px}
+#prec{left:6px}#suiv{right:112px} /* bien à l'écart des onglets (l'onglet du chapitre en cours dépasse de 30 px) */
 #attente{position:fixed;inset:0;display:grid;place-items:center;color:#f6e8d8;font-family:Fredoka;font-size:22px;z-index:20;background:var(--bureau)}
 </style>
 <div id="attente">J'ouvre ton livre…</div>
@@ -354,7 +354,7 @@ const titreDe=id=>(carnet[id]&&carnet[id].t)||(V.find(v=>v.id===id)||F.find(f=>f
 
 // ----- Le livre qui se feuillette (bibliothèque StPageFlip, livrée avec le livre) -----
 let livre=null,ancres={},cles=[];
-function dimensions(){const W=innerWidth-190,H=innerHeight-24,ratio=0.72;   // une page = 72 % de sa hauteur en largeur
+function dimensions(){const W=innerWidth-230,H=innerHeight-24,ratio=0.72;   // une page = 72 % de sa hauteur en largeur
   const paysage=W>H;let h=Math.min(H,paysage?W/2/ratio:W/ratio);return{w:Math.floor(h*ratio),h:Math.floor(h),paysage}}
 function ouvrir(pageVoulue){
   const {P,ancres:A}=construire();P0=P;ancres=A;cles=P.map(p=>p.cle||"");thPages=P.map(p=>p.th||"");
