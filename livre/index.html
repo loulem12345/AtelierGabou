@@ -413,6 +413,14 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||
 
 // ----- « J'ai fini ! », photos et carnet -----
 let bdd=null;
+// Remise à zéro pour les parents : ouvrir l'adresse du livre suivie de ?remise
+// (efface les pages vues, J'aime, pages retirées, activités finies, photos du carnet et le compteur du jour)
+if(/[?&]remise\b/.test(location.search)){
+  if(confirm("Remettre le livre à zéro pour Gaby ?\nLes pages vues, les J'aime, les pages retirées, les activités finies et les photos du carnet seront effacés.")){
+    Object.keys(localStorage).filter(k=>k.startsWith("livre-")).forEach(k=>localStorage.removeItem(k));
+    try{indexedDB.deleteDatabase("livre-gaby")}catch(e){}
+    alert("C'est fait : le livre est tout neuf !")}
+  location.replace(location.pathname)}
 const ouvrirBdd=()=>bdd||(bdd=new Promise((ok,ko)=>{try{const r=indexedDB.open("livre-gaby",1);r.onupgradeneeded=()=>r.result.createObjectStore("photos");r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}}));
 const photoMettre=async(id,b)=>{const db=await ouvrirBdd();return new Promise((ok,ko)=>{const t=db.transaction("photos","readwrite");t.objectStore("photos").put(b,id);t.oncomplete=ok;t.onerror=()=>ko(t.error)})};
 const photoLire=async id=>{try{const db=await ouvrirBdd();return await new Promise(ok=>{const r=db.transaction("photos").objectStore("photos").get(id);r.onsuccess=()=>ok(r.result||null);r.onerror=()=>ok(null)})}catch(e){return null}};
