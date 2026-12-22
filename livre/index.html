@@ -226,7 +226,7 @@ function videosDe(t){const L=csv(t);if(L.length<2)return null;const c=cols(L);
   const cL=c("lien"),cT=c("titre"),cTh=c("th"),cM=c("temps"),cN=c("niveau"),cMat=c("mat"),cC=c("cacher"),cD=c("desc"),cG=c("groupe"),cDeb=c("début"),cFin=c("fin"),cImg=c("image");
   const l=[];for(const r of L.slice(1)){let id=idDe(r[cL]||"");if(!id||cache(r[cC]))continue;
     const deb=cDeb>=0?secondes(r[cDeb]):0,fin=cFin>=0?secondes(r[cFin]):0;if(deb||fin)id+="@"+deb;   // un morceau de vidéo = une activité à part
-    let th=(r[cTh]||"").trim();if(!TH[th])th="Nouveautés";
+    let th=themeDe(r[cTh]);
     let t=(r[cT]||"").trim()||"Une nouvelle idée",langue="";
     const m=t.match(/\s*\((en anglais|en espagnol)\)\s*$/i);if(m){langue=m[1];t=t.slice(0,m.index)}
     l.push({id,t,th,langue,m:parseInt(r[cM])||15,n:(r[cN]||"").trim()||"Facile",mat:(r[cMat]||"").trim(),desc:cD>=0?(r[cD]||"").trim():"",g:cG>=0?(r[cG]||"").trim():"",o:l.length,deb,fin,im:cImg>=0?(r[cImg]||"").trim():""})}
@@ -235,7 +235,7 @@ function fichesDe(t){const L=csv(t);if(L.length<2)return null;const c=cols(L);
   const cT=c("titre"),cTh=c("th"),cM=c("temps"),cMat=c("mat"),cA=c("astuce"),cC=c("cacher");
   const h=L[0].map(x=>x.trim().toLowerCase()),cE=h.map((x,i)=>/^[ée]tape/.test(x)?i:-1).filter(i=>i>=0);
   const l=[];for(const r of L.slice(1)){const t=(r[cT]||"").trim();if(!t||cache(r[cC]))continue;const s=cE.map(i=>(r[i]||"").trim()).filter(Boolean);if(!s.length)continue;
-    l.push({id:"f:"+t,t,th:TH[(r[cTh]||"").trim()]?r[cTh].trim():"Nouveautés",m:parseInt(r[cM])||15,mat:(r[cMat]||"").trim(),tip:(r[cA]||"").trim(),s})}
+    l.push({id:"f:"+t,t,th:themeDe(r[cTh]),m:parseInt(r[cM])||15,mat:(r[cMat]||"").trim(),tip:(r[cA]||"").trim(),s})}
   return l.length?l:null}
 function defisDe(t){const L=csv(t);if(L.length<2)return null;const c=cols(L),cC=c("cacher");const l=L.slice(1).filter(r=>(r[0]||"").trim()&&!cache(r[cC])).map(r=>r[0].trim());return l.length?l:null}
 function dessinsDe(t){const L=csv(t),o={};for(const r of L.slice(1)){const f=(r[0]||"").trim(),n=parseInt(r[1]),d=(r[2]||"").trim();if(f&&n>0&&d)(o[f]=o[f]||[])[n-1]=d}return o}
@@ -254,7 +254,10 @@ let V=[],F=[],D=[],DESSINS={};
 let LIMITE=5;
 const aujourdhui=()=>{const a=new Date();return a.getFullYear()+"-"+(a.getMonth()+1)+"-"+a.getDate()};
 const jour=()=>{const o=lire("livre-jour",{});return o.j===aujourdhui()?o:{j:aujourdhui(),ids:[]}};
-const CHAPITRES=["Carton","Récup","Expériences","Cartes","Boîtes","Carnets","Petits objets","Jouets","Marque-pages","Noël","Origami","Nouveautés"];
+const CHAPITRES=["Carton","Récup","Expériences","Cartes","Petits objets","Jouets","Noël","Origami","Nouveautés"];
+// Anciens thèmes regroupés dans « Petits objets » (si une ligne du tableau les porte encore)
+const FUSION={"Boîtes":"Petits objets","Carnets":"Petits objets","Marque-pages":"Petits objets"};
+const themeDe=t=>{t=(t||"").trim();t=FUSION[t]||t;return TH[t]?t:"Nouveautés"};
 
 // ----- Fabrication des pages -----
 const sch=(titre,i)=>{const d=(DESSINS[titre]||[])[i];if(!d)return"";const src=/^https:\/\//.test(d)?d:/^\s*<svg[\s>]/i.test(d)?"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(d):"";return src?`<img class="sch" src="${esc(src)}" alt="">`:""};
