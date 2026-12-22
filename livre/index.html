@@ -103,7 +103,9 @@ button *{pointer-events:none}
 /* Pages d'activité : l'image, le texte et les boutons se répartissent la hauteur de la page */
 .act .pg{justify-content:space-between;gap:2.2%}
 .act .rub .prog{margin-left:auto;display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:0}
-.prog .piste{width:clamp(90px,11vw,170px);height:10px;border-radius:5px;background:#1f2a4418;overflow:hidden;display:block}
+.prog{cursor:pointer;touch-action:none;padding:10px 0;margin:-10px 0}
+.prog .piste{width:clamp(110px,13vw,190px);height:12px;border-radius:6px;background:#1f2a4418;overflow:hidden;display:block}
+.prog.glisse .piste{outline:3px solid #1f2a4433;outline-offset:2px}
 .prog .piste span{display:block;height:100%;border-radius:5px}
 .prog .nb{font-family:Outfit,Fredoka,sans-serif;font-weight:700;font-size:clamp(13px,2vh,16px);color:#1f2a44;white-space:nowrap}
 .act .rub{margin:0;font-family:Outfit,Fredoka;font-weight:800;font-size:clamp(17px,3vh,24px);color:var(--encre,#1f2a44);text-transform:uppercase;letter-spacing:.06em;gap:10px}
@@ -382,7 +384,7 @@ const nomDe=th=>NOMS[th]||th||"Début du livre";
 function barre(){}
 // La petite barre : « ████░░░░ 3 / 13 », aux couleurs du chapitre, glissée dans la ligne du thème
 function progHtml(p){const [k,n]=p.prog,pal=PAL[p.th]||PAL._,c=COUL[pal[0]==="C"?pal[1]:pal[0]];
-  return `<span class="prog" aria-label="Activité ${k} sur ${n} du chapitre"><span class="piste"><span style="width:${Math.round(k/n*100)}%;background:${c}"></span></span><span class="nb">${k} / ${n}</span></span>`}
+  return `<span class="prog" data-ch="${esc(p.th)}" aria-label="Activité ${k} sur ${n} du chapitre"><span class="piste"><span style="width:${Math.round(k/n*100)}%;background:${c}"></span></span><span class="nb">${k} / ${n}</span></span>`}
 const avecProg=(html,p)=>p.prog?html.replace(/(<div class="rub">[\s\S]*?)(<\/div>)/,(m,a,b)=>a+progHtml(p)+b):html;
 // Onglet du chapitre en cours mis en avant
 function position(i){const n=thPages.length;if(!n)return;let k=i;if(thPages[k]===undefined)k=n-1;
@@ -394,6 +396,24 @@ function onglets(){const N=$("#onglets");
   Object.entries(ancres).filter(([n])=>n!=="Défi du jour").map(([n,i])=>`<button data-aller="${i}" data-ch="${esc(n)}" style="background:${(TH[n]||[{"Fiches":"#fde2e2","Mes préférées":"#ffd6e5","Mon carnet":"#fff0b8"}[n]])[0]}">${esc(n)}</button>`).join("")+
   // Le défi du jour : dernier onglet, en rouge comme sur la couverture
   (ancres["Défi du jour"]!=null?`<button data-aller="${ancres["Défi du jour"]}" data-ch="Défi du jour" style="background:#e4573d;color:#fff">Défi du jour</button>`:"")}
+// ----- Barre du chapitre : toucher ou faire glisser pour aller plus loin dans le thème -----
+// (on intercepte le doigt AVANT la bibliothèque du livre, sinon elle croirait qu'on tourne la page)
+function activitesDu(ch){const l=[];P0.forEach((p,i)=>{if(p.th===ch&&p.prog)l.push(i)});return l}
+let glisse=null;
+function suivreBarre(e){const b=glisse.barre,pi=b.querySelector(".piste").getBoundingClientRect(),l=glisse.l;
+  const f=Math.min(1,Math.max(0,((e.touches?e.touches[0].clientX:e.clientX)-pi.left)/pi.width));
+  glisse.k=Math.round(f*(l.length-1));
+  b.querySelector(".piste span").style.width=Math.round((glisse.k+1)/l.length*100)+"%";
+  b.querySelector(".nb").textContent=(glisse.k+1)+" / "+l.length}
+["pointerdown","mousedown","touchstart"].forEach(t=>document.addEventListener(t,e=>{const b=e.target.closest&&e.target.closest(".prog");if(!b)return;
+  e.stopPropagation();e.preventDefault();if(t!=="pointerdown")return;
+  glisse={barre:b,l:activitesDu(b.dataset.ch),k:0,orig:b.innerHTML};b.classList.add("glisse");suivreBarre(e)},{capture:true,passive:false}));
+document.addEventListener("pointermove",e=>{if(glisse){e.stopPropagation();suivreBarre(e)}},true);
+["pointerup","pointercancel"].forEach(t=>document.addEventListener(t,e=>{if(!glisse)return;e.stopPropagation();
+  const g=glisse;glisse=null;g.barre.classList.remove("glisse");g.barre.innerHTML=g.orig;   // la barre de cette page reprend sa vraie position
+  const i=g.l[g.k];if(i==null)return;
+  // saut direct (sans animation de page) vers l'activité choisie
+  try{livre.turnToPage(i)}catch(x){}charger(i);position(i);ecrire("livre-page",i)},true));
 const aller=i=>{if(!livre)return;try{livre.flip(+i,"top")}catch(e){livre.turnToPage(+i)}charger(+i);position(+i)};
 $("#prec").addEventListener("click",()=>livre&&livre.flipPrev());
 $("#suiv").addEventListener("click",()=>livre&&livre.flipNext());
