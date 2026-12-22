@@ -192,7 +192,7 @@ dialog .bas{justify-content:center;margin-top:16px}
 // =====================================================================
 const TABLEAU="https://docs.google.com/spreadsheets/d/e/2PACX-1vSz2o14QwXpC1zfdOUditBzynCUEv0sSKBqVrPHHpJt3_d4kl3YGR5V5DcoPElq9nwmSXa2ITCCYtGk/pub?single=true&output=csv&gid=";
 const GID={videos:884099339,fiches:1875582370,defis:1009985908,dessins:1862265863,reglages:330317638};
-const TH={"Carton":["#ead7c0","M8 22h48v32H8z M8 22l8-12h32l8 12 M26 22v10h12V22"],"Récup":["#d8f0d2","M27 8h10v6l5 7v35H22V21l5-7z M22 33h20 M22 45h20"],"Expériences":["#d4ecff","M26 8h12 M29 8v16L15 50a4 4 0 0 0 4 6h26a4 4 0 0 0 4-6L35 24V8 M21 42h22"],"Cartes":["#ffd9cc","M8 18h48v32H8z M8 18l24 18 24-18"],"Boîtes":["#c9f1ec","M10 24 32 14l22 10v22L32 56 10 46z M10 24l22 10 22-10 M32 34v22"],"Carnets":["#fff0b8","M16 10h30v44H16z M22 10v44 M28 22h12 M28 30h12"],"Petits objets":["#ffe3c2","M24 8h16v20l-4 28h-8l-4-28z M24 28h16"],"Jouets":["#ffd6e5","M32 10a22 22 0 1 0 .1 0z M32 22a10 10 0 1 0 .1 0z"],"Marque-pages":["#e8dcff","M20 8h24v48L32 46 20 56z"],"Noël":["#d6f5d0","M32 8l16 22H38l12 18H14l12-18H16z M28 48h8v8h-8z"],"Origami":["#cfe8ff","M12 44 32 14l20 30z M32 14v30"],"Nouveautés":["#ffe0e0","M32 8l6 16h17l-14 10 5 17-14-10-14 10 5-17L9 24h17z"]};
+const TH={"Carton":["#ead7c0","M8 22h48v32H8z M8 22l8-12h32l8 12 M26 22v10h12V22"],"Récup":["#d8f0d2","M27 8h10v6l5 7v35H22V21l5-7z M22 33h20 M22 45h20"],"Expériences":["#d4ecff","M26 8h12 M29 8v16L15 50a4 4 0 0 0 4 6h26a4 4 0 0 0 4-6L35 24V8 M21 42h22"],"Cartes":["#ffd9cc","M8 18h48v32H8z M8 18l24 18 24-18"],"Boîtes":["#c9f1ec","M10 24 32 14l22 10v22L32 56 10 46z M10 24l22 10 22-10 M32 34v22"],"Carnets":["#fff0b8","M16 10h30v44H16z M22 10v44 M28 22h12 M28 30h12"],"Petits objets":["#ffe3c2","M24 8h16v20l-4 28h-8l-4-28z M24 28h16"],"Jouets":["#ffd6e5","M32 10a22 22 0 1 0 .1 0z M32 22a10 10 0 1 0 .1 0z"],"Marque-pages":["#e8dcff","M20 8h24v48L32 46 20 56z"],"Hiver":["#e2f1ff","M32 8v48 M11 20l42 24 M11 44l42-24 M26 12l6 6 6-6 M26 52l6-6 6 6"],"Cuisine":["#ffe6cc","M14 30h36v6a18 18 0 0 1-36 0z M10 30h44 M24 22c0-4 4-4 4-8 M34 22c0-4 4-4 4-8"],"Origami":["#cfe8ff","M12 44 32 14l20 30z M32 14v30"],"Nouveautés":["#ffe0e0","M32 8l6 16h17l-14 10 5 17-14-10-14 10 5-17L9 24h17z"]};
 const ICO=(th,c="#3b2414")=>`<svg viewBox="0 0 64 64" fill="none" stroke="${c}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${(TH[th]||TH["Nouveautés"])[1]}"/></svg>`;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -254,9 +254,9 @@ let V=[],F=[],D=[],DESSINS={};
 let LIMITE=5;
 const aujourdhui=()=>{const a=new Date();return a.getFullYear()+"-"+(a.getMonth()+1)+"-"+a.getDate()};
 const jour=()=>{const o=lire("livre-jour",{});return o.j===aujourdhui()?o:{j:aujourdhui(),ids:[]}};
-const CHAPITRES=["Carton","Récup","Expériences","Cartes","Petits objets","Jouets","Noël","Origami","Nouveautés"];
+const CHAPITRES=["Carton","Récup","Expériences","Cartes","Petits objets","Jouets","Hiver","Cuisine","Nouveautés"];
 // Anciens thèmes regroupés dans « Petits objets » (si une ligne du tableau les porte encore)
-const FUSION={"Boîtes":"Petits objets","Carnets":"Petits objets","Marque-pages":"Petits objets"};
+const FUSION={"Boîtes":"Petits objets","Carnets":"Petits objets","Marque-pages":"Petits objets","Noël":"Hiver","Origami":"Jouets"};
 const themeDe=t=>{t=(t||"").trim();t=FUSION[t]||t;return TH[t]?t:"Nouveautés"};
 
 // ----- Fabrication des pages -----
@@ -276,7 +276,7 @@ function pageActivite(v,ch){
 // ===== Frises géométriques (même famille que la couverture) =====
 const COUL={N:"#1f2a44",R:"#e4573d",M:"#f2b134",T:"#2a9d8f",P:"#f4a7b9",C:"#f6f0e4"};
 // Pour chaque thème : trois couleurs et un décalage, pour que chaque chapitre ait sa propre frise
-const PAL={"Carton":["M","R","N",0],"Récup":["T","M","N",1],"Expériences":["T","P","N",2],"Cartes":["R","P","M",3],"Boîtes":["T","R","M",4],"Carnets":["M","P","T",5],"Petits objets":["R","M","T",1],"Jouets":["P","R","N",3],"Marque-pages":["P","T","M",0],"Noël":["R","T","M",2],"Origami":["N","M","P",4],"Nouveautés":["R","M","P",5],"Mes préférées":["P","R","N",2],"Mon carnet":["M","N","T",4],"Défi du jour":["R","N","M",1],"_garde":["N","R","M",0],"_":["N","T","R",3]};
+const PAL={"Carton":["M","R","N",0],"Récup":["T","M","N",1],"Expériences":["T","P","N",2],"Cartes":["R","P","M",3],"Boîtes":["T","R","M",4],"Carnets":["M","P","T",5],"Petits objets":["R","M","T",1],"Jouets":["P","R","N",3],"Marque-pages":["P","T","M",0],"Hiver":["N","T","C",2],"Cuisine":["R","M","P",5],"Origami":["N","M","P",4],"Nouveautés":["R","M","P",5],"Mes préférées":["P","R","N",2],"Mon carnet":["M","N","T",4],"Défi du jour":["R","N","M",1],"_garde":["N","R","M",0],"_":["N","T","R",3]};
 // Sommaire : chaque thème a sa tuile, avec les couleurs de sa frise (fond = 1re couleur, forme = 2e)
 function pastille(nom){const [a,b,,d]=PAL[nom]||PAL._,k=(d*3+nom.length)%8;
   return `<svg viewBox="0 0 20 20" aria-hidden="true">${tuileGeo(k,COUL[a],COUL[b])}</svg>`}
