@@ -151,6 +151,9 @@ button *{pointer-events:none}
 .mosa div{background:#fff;padding:6px 6px 8px;box-shadow:0 2px 0 #0002;transform:rotate(-1deg)}
 .mosa div:nth-child(even){transform:rotate(1.2deg)}
 .mosa .ph{aspect-ratio:1;background:#efe3d3 center/cover;display:grid;place-items:center;font-size:26px;border:0;width:100%;padding:0}
+.mosa .ph.plein{font-size:0}
+#grande img{display:block;max-width:min(80vw,700px);max-height:62vh;margin:0 auto;border-radius:8px}
+.chap .b.photoLibre{margin-top:18px;font-size:19px}
 .mosa h4{margin:5px 0 0;font-size:12.5px;line-height:1.15;font-family:Fredoka}
 .vide{margin:auto;text-align:center;color:var(--soft);font-weight:800}
 </style>
@@ -182,6 +185,8 @@ dialog .bas{justify-content:center;margin-top:16px}
 </div>
 <dialog id="limite"><h2>C'est tout pour aujourd'hui ! 🌙</h2><p>Tu as regardé tes vidéos du jour. Tu peux encore revoir celles d'aujourd'hui, suivre une <b>fiche pas à pas</b> ou relever le <b>défi du jour</b>.</p><p>Demain, de nouvelles vidéos t'attendent !</p><div class="bas"><button class="b r" id="limiteOk">D'accord</button></div></dialog>
 <dialog id="bravo"><h2>Bravo ! 🎉</h2><p id="bravoT"></p><p>Prends une photo de ta création pour ton carnet ?</p><div class="bas"><button class="b r" id="bravoPhoto">📷 Prendre une photo</button><button class="b" id="bravoNon">Plus tard</button></div></dialog>
+<dialog id="grande"><img id="grandeImg" alt=""><h2 id="grandeT" style="font-size:22px;margin-top:10px"></h2><div class="bas"><button class="b r" id="grandeFermer">Fermer</button><button class="b" id="grandeEnlever">🗑 Enlever la photo</button></div></dialog>
+<dialog id="nommer"><h2>📷 Ta photo</h2><p>Comment s'appelle ta création ?</p><input id="nomPhoto" maxlength="60" style="font:inherit;font-size:20px;padding:8px 12px;border-radius:10px;border:2px solid #3b2414;width:100%"><div class="bas"><button class="b r" id="nommerOk">C'est parti !</button><button class="b" id="nommerNon">Annuler</button></div></dialog>
 <input type="file" id="appareil" accept="image/*" capture="environment" hidden>
 
 <script src="page-flip.browser.js"></script>
@@ -203,6 +208,9 @@ const ecrire=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 
 // ----- Ce que Gaby a fait (sur cette tablette) -----
 let vues=lire("livre-vues",[]),aimes=lire("livre-aimes",[]),faits=lire("livre-faits",[]),ecartes=lire("livre-ecartes",[]),carnet=lire("livre-carnet",{});
+// Toutes les photos du carnet : [{k: clé de la photo dans la base, id: activité ou "", t: titre, d: date}]
+// (avant, il n'y avait qu'UNE photo par activité, rangée sous le nom de l'activité : une 2e photo remplaçait la 1re)
+let albums=lire("livre-photos",null);
 // Les « je n'aime pas » de cette séance : la page reste (barrée) jusqu'à la prochaine ouverture du livre
 const ecartesAuDepart=new Set(ecartes);
 
@@ -334,9 +342,13 @@ function construire(){
   prefF.forEach(f=>ajoute({...pagesFiche(f,"Mes préférées")[0],th:"Mes préférées",cle:"p:"+f.id}));
   // Carnet de créations (6 créations par page)
   thc="Mon carnet";if(P.length%2===1)ajoute({cls:"blanc",html:""});
-  const crea=faits.slice().sort((a,b)=>((carnet[b]||{}).d||0)-((carnet[a]||{}).d||0));
-  ancres["Mon carnet"]=ajoute({cls:"chap",fond:"#fff0b8",html:`<svg viewBox="0 0 64 64" fill="none" stroke="#3b2414" stroke-width="3.5" stroke-linejoin="round"><path d="M10 20h12l4-6h12l4 6h12v30H10z"/><circle cx="32" cy="34" r="9"/></svg><h2>Mon carnet de créations</h2><p>${crea.length?crea.length+" création"+(crea.length>1?"s":""):"Tes créations terminées s'afficheront ici"}</p>`});
-  for(let i=0;i<crea.length;i+=6)ajoute({cls:"carnet",html:`<div class="rub">Mon carnet de créations</div><div class="mosa">${crea.slice(i,i+6).map(id=>`<div data-crea="${esc(id)}"><button class="ph" data-photo="${esc(id)}" aria-label="Ajouter une photo">📷</button><h4>${esc(titreDe(id))}</h4></div>`).join("")}</div>`});
+  // Une case par photo ; une activité finie sans photo garde une case « 📷 » pour en ajouter une
+  const avecPhoto=new Set((albums||[]).filter(a=>a.id).map(a=>a.id));
+  const cases=[...(albums||[]).map(a=>({k:a.k,t:a.t,d:a.d,id:a.id})),
+    ...faits.filter(id=>!avecPhoto.has(id)).map(id=>({k:id,t:titreDe(id),d:(carnet[id]||{}).d||0,id,vide:1}))]
+    .sort((a,b)=>b.d-a.d);
+  ancres["Mon carnet"]=ajoute({cls:"chap",fond:"#fff0b8",html:`<svg viewBox="0 0 64 64" fill="none" stroke="#3b2414" stroke-width="3.5" stroke-linejoin="round"><path d="M10 20h12l4-6h12l4 6h12v30H10z"/><circle cx="32" cy="34" r="9"/></svg><h2>Mon carnet de créations</h2><p>${cases.length?cases.length+" création"+(cases.length>1?"s":""):"Tes créations et tes photos s'afficheront ici"}</p><button class="b r photoLibre" data-photolibre="1">📷 Prendre une photo</button>`});
+  for(let i=0;i<cases.length;i+=6)ajoute({cls:"carnet",html:`<div class="rub">Mon carnet de créations</div><div class="mosa">${cases.slice(i,i+6).map(c=>`<div data-crea="${esc(c.k)}"${c.vide?' data-vide="1"':""}><button class="ph" ${c.vide?`data-photo="${esc(c.id)}" aria-label="Ajouter une photo"`:`data-voir-photo="${esc(c.k)}" aria-label="Voir la photo"`}>📷</button><h4>${esc(c.t)}</h4></div>`).join("")}</div>`});
   // Défi du jour : la dernière page du livre (sur une page de droite, comme un chapitre)
   thc="Défi du jour";if(P.length%2===1)ajoute({cls:"blanc",html:""});
   ancres["Défi du jour"]=ajoute(pageDefi());
@@ -437,7 +449,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||
   else if(d.remet){journal("Finalement, garde la page",d.remet);ecartes=ecartes.filter(x=>x!==d.remet);ecrire("livre-ecartes",ecartes);const v=V.find(x=>x.id===d.remet);if(v)redessiner(v);else ouvrir(livre.getCurrentPageIndex())}
   else if(d.fini){terminer(d.fini)}
   else if(d.autredefi){const a=new Date(),j=Math.floor(new Date(a.getFullYear(),a.getMonth(),a.getDate())/864e5);ecrire("livre-defi",{j,n:1});ouvrir(livre.getCurrentPageIndex())}
-  else if(d.photo){prendrePhoto(d.photo)}});
+  else if(d.photo){prendrePhoto(d.photo)}
+  else if(d.photolibre){$("#nomPhoto").value="";$("#nommer").showModal();setTimeout(()=>$("#nomPhoto").focus(),50)}
+  else if(d.voirPhoto){voirPhoto(d.voirPhoto)}});
 
 // ----- « J'ai fini ! », photos et carnet -----
 let bdd=null;
@@ -453,18 +467,36 @@ const ouvrirBdd=()=>bdd||(bdd=new Promise((ok,ko)=>{try{const r=indexedDB.open("
 const photoMettre=async(id,b)=>{const db=await ouvrirBdd();return new Promise((ok,ko)=>{const t=db.transaction("photos","readwrite");t.objectStore("photos").put(b,id);t.oncomplete=ok;t.onerror=()=>ko(t.error)})};
 const photoLire=async id=>{try{const db=await ouvrirBdd();return await new Promise(ok=>{const r=db.transaction("photos").objectStore("photos").get(id);r.onsuccess=()=>ok(r.result||null);r.onerror=()=>ok(null)})}catch(e){return null}};
 async function reduire(f){try{const im=await createImageBitmap(f);const k=Math.min(1,1280/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);return await new Promise(ok=>c.toBlob(b=>ok(b||f),"image/jpeg",.82))}catch(e){return f}}
-let photoPour=null;
+let photoPour=null,nomLibre="";
 function terminer(id){journal("J'ai fini ! ✓",id);if(!faits.includes(id)){faits.push(id);ecrire("livre-faits",faits)}carnet[id]={t:titreDe(id),d:Date.now()};ecrire("livre-carnet",carnet);photoPour=id;$("#bravoT").textContent=carnet[id].t;$("#bravo").showModal()}
-const prendrePhoto=id=>{photoPour=id;$("#appareil").value="";$("#appareil").click()};
+const prendrePhoto=(id,nom)=>{photoPour=id;nomLibre=nom||"";$("#appareil").value="";$("#appareil").click()};
 $("#bravoPhoto").addEventListener("click",()=>{$("#bravo").close();prendrePhoto(photoPour)});
 $("#bravoNon").addEventListener("click",()=>$("#bravo").close());
 $("#limiteOk").addEventListener("click",()=>$("#limite").close());
 // Petit compteur en haut des onglets : 🎬 2/5
 function compteur(){const c=$("#compteur");if(!c)return;if(!LIMITE){c.hidden=true;return}const n=jour().ids.length;c.hidden=false;c.textContent="🎬 "+Math.min(n,LIMITE)+"/"+LIMITE;c.title=n>=LIMITE?"Plus de vidéo aujourd'hui":"Vidéos regardées aujourd'hui"}
 $("#bravo").addEventListener("close",()=>ouvrir(livre.getCurrentPageIndex()));   // le tampon « Fait ! » et le carnet se mettent à jour
-$("#appareil").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];if(!f||!photoPour)return;try{await photoMettre(photoPour,await reduire(f))}catch(err){}
-  if(ancres["Mon carnet"]!=null){ouvrir(ancres["Mon carnet"]);}});
-async function photos(){for(const el of document.querySelectorAll("#livre [data-crea]")){const b=await photoLire(el.dataset.crea);if(!b)continue;const ph=el.querySelector(".ph");ph.style.backgroundImage=`url(${URL.createObjectURL(b)})`;ph.textContent=""}}
+$("#appareil").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];if(!f||photoPour==null)return;
+  const k="p:"+Date.now(),id=photoPour;   // une clé neuve pour chaque photo : la 2e photo s'ajoute à la 1re
+  try{await photoMettre(k,await reduire(f));
+    albums=albums||[];albums.push({k,id,t:id?titreDe(id):(nomLibre||"Photo du "+new Date().toLocaleDateString("fr-FR")),d:Date.now()});ecrire("livre-photos",albums)}catch(err){}
+  photoPour=null;
+  if(ancres["Mon carnet"]!=null)ouvrir(ancres["Mon carnet"]);else ouvrir(livre.getCurrentPageIndex())});
+// Photo libre (depuis « Mon carnet ») : on demande juste un nom, puis l'appareil photo s'ouvre
+$("#nommerOk").addEventListener("click",()=>{const n=$("#nomPhoto").value.trim();$("#nommer").close();prendrePhoto("",n)});
+$("#nommerNon").addEventListener("click",()=>$("#nommer").close());
+// Voir une photo en grand, et pouvoir l'enlever
+let photoVue=null;
+async function voirPhoto(k){const b=await photoLire(k);if(!b)return;photoVue=k;$("#grandeImg").src=URL.createObjectURL(b);$("#grandeT").textContent=(albums.find(a=>a.k===k)||{}).t||"";$("#grande").showModal()}
+$("#grandeFermer").addEventListener("click",()=>$("#grande").close());
+$("#grandeEnlever").addEventListener("click",async()=>{if(!confirm("Enlever cette photo du carnet ?"))return;
+  try{const db=await ouvrirBdd();db.transaction("photos","readwrite").objectStore("photos").delete(photoVue)}catch(e){}
+  albums=albums.filter(a=>a.k!==photoVue);ecrire("livre-photos",albums);$("#grande").close();ouvrir(livre.getCurrentPageIndex())});
+// Une seule fois : on reprend les photos prises avant ce changement (rangées sous le nom de l'activité)
+async function migrerPhotos(){if(albums)return;const l=[];
+  for(const id of faits){if(await photoLire(id))l.push({k:id,id,t:titreDe(id),d:(carnet[id]||{}).d||0})}
+  albums=l;ecrire("livre-photos",albums);if(l.length&&livre)ouvrir(livre.getCurrentPageIndex())}
+async function photos(){if(!albums){await migrerPhotos();if(albums.length)return}for(const el of document.querySelectorAll("#livre [data-crea]")){const b=await photoLire(el.dataset.crea);if(!b)continue;const ph=el.querySelector(".ph");ph.style.backgroundImage=`url(${URL.createObjectURL(b)})`;ph.textContent="";ph.classList.add("plein")}}
 
 // ----- Le lecteur verrouillé -----
 // Lecteur officiel de YouTube sans ses boutons, sous un voile qui attrape les doigts : on ne peut pas partir sur YouTube.
