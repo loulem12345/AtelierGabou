@@ -539,11 +539,11 @@ const saut=d=>{if(lecteur&&lecteur.seekTo)lecteur.seekTo(Math.max(0,lecteur.getC
 $("#ecran").addEventListener("click",e=>{if(e.target.id==="voile")basculer();if(e.target.id==="revoir"&&lecteur){lecteur.seekTo(enCours&&enCours.deb||0,true);lecteur.playVideo()}});
 $("#cLec").addEventListener("click",basculer);$("#cMoins").addEventListener("click",()=>saut(-10));$("#cPlus").addEventListener("click",()=>saut(10));
 $("#cPos").addEventListener("input",e=>{if(lecteur&&lecteur.seekTo)lecteur.seekTo(+e.target.value,true)});
-const VIT=[.5,.75,1,1.25,1.5,2];
+const VIT=[.25,.5,.75,1,1.25,1.5,2];   // vitesses proposées (¼ = 4 fois plus lent)
 // Son : les vidéos démarrent sans le son, ce bouton le remet (ou le coupe)
 $("#cSon").addEventListener("click",()=>{if(!lecteur||!lecteur.isMuted)return;const muet=lecteur.isMuted();if(muet)lecteur.unMute();else lecteur.mute();
   $("#cSon").textContent=muet?"🔊":"🔇";$("#cSon").setAttribute("aria-label",muet?"Couper le son":"Remettre le son")});
-$("#cVit").addEventListener("click",()=>{vitesse=VIT[(VIT.indexOf(vitesse)+1)%VIT.length];if(lecteur&&lecteur.setPlaybackRate)lecteur.setPlaybackRate(vitesse);$("#cVit").textContent=(vitesse===.5?"½":vitesse===.75?"¾":String(vitesse).replace(".",","))+"×"});
+$("#cVit").addEventListener("click",()=>{vitesse=VIT[(VIT.indexOf(vitesse)+1)%VIT.length];if(lecteur&&lecteur.setPlaybackRate)lecteur.setPlaybackRate(vitesse);$("#cVit").textContent=(vitesse===.25?"¼":vitesse===.5?"½":vitesse===.75?"¾":String(vitesse).replace(".",","))+"×"});
 $("#lecF").addEventListener("click",()=>{clearInterval(tic);try{lecteur&&lecteur.destroy()}catch(e){}lecteur=null;$("#ecran").replaceChildren();$("#lecteur").hidden=true});
 
 // ----- Démarrage -----
