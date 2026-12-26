@@ -187,6 +187,7 @@ dialog .bas{justify-content:center;margin-top:16px}
 <dialog id="bravo"><h2>Bravo ! 🎉</h2><p id="bravoT"></p><p>Prends une photo de ta création pour ton carnet ?</p><div class="bas"><button class="b r" id="bravoPhoto">📷 Prendre une photo</button><button class="b" id="bravoNon">Plus tard</button></div></dialog>
 <dialog id="grande"><img id="grandeImg" alt=""><h2 id="grandeT" style="font-size:22px;margin-top:10px"></h2><div class="bas"><button class="b r" id="grandeFermer">Fermer</button><button class="b" id="grandeEnlever">🗑 Enlever la photo</button></div></dialog>
 <dialog id="nommer"><h2>📷 Ta photo</h2><p>Comment s'appelle ta création ?</p><input id="nomPhoto" maxlength="60" style="font:inherit;font-size:20px;padding:8px 12px;border-radius:10px;border:2px solid #3b2414;width:100%"><div class="bas"><button class="b r" id="nommerOk">C'est parti !</button><button class="b" id="nommerNon">Annuler</button></div></dialog>
+<dialog id="camera" style="max-width:min(760px,96vw);padding:14px"><video id="camVideo" autoplay playsinline muted style="display:block;width:100%;max-height:62vh;border-radius:10px;background:#000;object-fit:contain"></video><div class="bas"><button class="b r" id="camClic" style="font-size:22px">📸 Clic !</button><button class="b" id="camTourner" aria-label="Changer de caméra">🔄</button><button class="b" id="camNon">Annuler</button></div></dialog>
 <input type="file" id="appareil" accept="image/*" capture="environment" hidden>
 
 <script src="page-flip.browser.js"></script>
@@ -469,19 +470,35 @@ const photoLire=async id=>{try{const db=await ouvrirBdd();return await new Promi
 async function reduire(f){try{const im=await createImageBitmap(f);const k=Math.min(1,1280/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);return await new Promise(ok=>c.toBlob(b=>ok(b||f),"image/jpeg",.82))}catch(e){return f}}
 let photoPour=null,nomLibre="";
 function terminer(id){journal("J'ai fini ! ✓",id);if(!faits.includes(id)){faits.push(id);ecrire("livre-faits",faits)}carnet[id]={t:titreDe(id),d:Date.now()};ecrire("livre-carnet",carnet);photoPour=id;$("#bravoT").textContent=carnet[id].t;$("#bravo").showModal()}
-const prendrePhoto=(id,nom)=>{photoPour=id;nomLibre=nom||"";$("#appareil").value="";$("#appareil").click()};
+// Pourquoi un appareil photo dans le livre ? Avec l'ancienne méthode, la tablette ouvrait l'appli Appareil photo :
+// Android ferme alors parfois le livre pour faire de la place, et au retour la photo est perdue.
+// Ici, la caméra s'affiche dans le livre : on ne le quitte jamais. (L'ancienne méthode reste en secours.)
+let flux=null,face="environment";
+const prendrePhoto=async(id,nom)=>{photoPour=id;nomLibre=nom||"";
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){$("#appareil").value="";$("#appareil").click();return}
+  $("#camera").showModal();if(!(await allumer())){$("#camera").close();$("#appareil").value="";$("#appareil").click()}};
+async function allumer(){eteindre();try{flux=await navigator.mediaDevices.getUserMedia({video:{facingMode:face,width:{ideal:1920},height:{ideal:1440}},audio:false});$("#camVideo").srcObject=flux;return true}catch(e){return false}}
+function eteindre(){if(flux){flux.getTracks().forEach(t=>t.stop());flux=null}$("#camVideo").srcObject=null}
+$("#camTourner").addEventListener("click",()=>{face=face==="environment"?"user":"environment";allumer()});
+$("#camNon").addEventListener("click",()=>$("#camera").close());
+$("#camera").addEventListener("close",eteindre);   // on éteint la caméra dès que la fenêtre se ferme
+$("#camClic").addEventListener("click",async()=>{const v=$("#camVideo");if(!v.videoWidth)return;
+  const k=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement("canvas");
+  c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);c.getContext("2d").drawImage(v,0,0,c.width,c.height);
+  const b=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.85));$("#camera").close();if(b)await rangerPhoto(b)});
 $("#bravoPhoto").addEventListener("click",()=>{$("#bravo").close();prendrePhoto(photoPour)});
 $("#bravoNon").addEventListener("click",()=>$("#bravo").close());
 $("#limiteOk").addEventListener("click",()=>$("#limite").close());
 // Petit compteur en haut des onglets : 🎬 2/5
 function compteur(){const c=$("#compteur");if(!c)return;if(!LIMITE){c.hidden=true;return}const n=jour().ids.length;c.hidden=false;c.textContent="🎬 "+Math.min(n,LIMITE)+"/"+LIMITE;c.title=n>=LIMITE?"Plus de vidéo aujourd'hui":"Vidéos regardées aujourd'hui"}
 $("#bravo").addEventListener("close",()=>ouvrir(livre.getCurrentPageIndex()));   // le tampon « Fait ! » et le carnet se mettent à jour
-$("#appareil").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];if(!f||photoPour==null)return;
+$("#appareil").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];if(f)await rangerPhoto(await reduire(f))});
+async function rangerPhoto(b){if(photoPour==null)return;
   const k="p:"+Date.now(),id=photoPour;   // une clé neuve pour chaque photo : la 2e photo s'ajoute à la 1re
-  try{await photoMettre(k,await reduire(f));
+  try{await photoMettre(k,b);
     albums=albums||[];albums.push({k,id,t:id?titreDe(id):(nomLibre||"Photo du "+new Date().toLocaleDateString("fr-FR")),d:Date.now()});ecrire("livre-photos",albums)}catch(err){}
   photoPour=null;
-  if(ancres["Mon carnet"]!=null)ouvrir(ancres["Mon carnet"]);else ouvrir(livre.getCurrentPageIndex())});
+  if(ancres["Mon carnet"]!=null)ouvrir(ancres["Mon carnet"]);else ouvrir(livre.getCurrentPageIndex())}
 // Photo libre (depuis « Mon carnet ») : on demande juste un nom, puis l'appareil photo s'ouvre
 $("#nommerOk").addEventListener("click",()=>{const n=$("#nomPhoto").value.trim();$("#nommer").close();prendrePhoto("",n)});
 $("#nommerNon").addEventListener("click",()=>$("#nommer").close());
